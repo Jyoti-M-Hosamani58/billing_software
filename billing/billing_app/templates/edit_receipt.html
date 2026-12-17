@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Receipt</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f7f7f7;
+        }
+
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            border: 1px solid #467ba6;
+            border-radius: 5px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .form-header {
+            background-color: #3b5998;
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: left;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-field {
+            flex: 1 1 calc(25% - 20px);
+            min-width: 150px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .form-field-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-button {
+            display: block;
+            width: 100px;
+            margin: 20px auto;
+            padding: 8px;
+            font-size: 14px;
+            background-color: #3b5998;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background-color: #365492;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+
+    {% include 'nav.html' %}
+
+    <form method="POST" action="{% url 'edit_receipt' receipt.id %}">
+        {% csrf_token %}
+        <div class="form-container">
+            <div class="form-header">Edit Receipt</div>
+
+            <!-- Row 1 -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="r_prefix">R.Prefix</label>
+                    <input type="text" id="r_prefix" name="r_prefix" value="{{ receipt.r_prefix }}">
+                </div>
+                <div class="form-field">
+                    <label for="receipt_date">Receipt Date</label>
+                    <input type="date" id="receipt_date" name="receipt_date" value="{{ receipt.receipt_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-field">
+                    <label for="receipt_number">Receipt Number</label>
+                    <input type="text" id="receipt_number" name="receipt_number" value="{{ receipt.receipt_number }}">
+                </div>
+                <div class="form-field">
+                    <label for="credited_date">Credited Date</label>
+                   <input type="date" id="credited_date" name="credited_date" value="{{ receipt.credited_date|date:'Y-m-d' }}">
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="contact">Select Contact</label>
+                     
+                    <select id="contact" name="contact" onchange="fetchContactName(this)">
+                        <option value="">Select</option>
+                       <option value="{{ receipt.contact_id }}" selected>{{ receipt.contact_name }}</option>
+                        {% for contact in contacts %}
+                            <option value="{{ contact.id }}" data-name="{{ contact.person }}" {% if contact.id == receipt.contact.id %} selected {% endif %}>
+                                {{ contact.person }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="contact_name">Contact Name</label>
+                    <input type="text" id="contact_name" name="contact_name" value="{{ receipt.contact_name }}" readonly>
+                </div>
+                <div class="form-field">
+                    <label for="bank">Select Bank</label>
+                    <select id="bank" name="bank">
+                        <option value="">Select</option>
+                        {% for bank in banks %}
+                            <option value="{{ bank.id }}" {% if bank.id == receipt.bank.id %} selected {% endif %}>{{ bank.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="mode">Select Mode</label>
+                    <select id="mode" name="mode">
+                        <option value="CASH" {% if receipt.mode == "CASH" %} selected {% endif %}>CASH</option>
+                        <option value="CHEQUE / DD" {% if receipt.mode == "CHEQUE / DD" %} selected {% endif %}>CHEQUE / DD</option>
+                        <option value="NEFT / RTGS" {% if receipt.mode == "NEFT / RTGS" %} selected {% endif %}>NEFT / RTGS</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="amount">Receipt Amount</label>
+                   <input type="text" id="amount" name="amount" value="{{ receipt.receipt_amount }}">
+
+
+                </div>
+                <div class="form-field">
+                    <label for="ref_number">REF.Number</label>
+                    <input type="text" id="ref_number" name="ref_number" value="{{ receipt.ref_number }}">
+                </div>
+                <div class="form-field">
+                    <label for="invoice_number">Invoice Number</label>
+                    <select id="invoice_number" name="invoice_number">
+                        <option value="">Select</option>
+                        {% for invoice in invoices %}
+                            <option value="{{ invoice.invoice_number }}" {% if invoice.invoice_number == receipt.invoice_number %} selected {% endif %}>
+                                {{ invoice.invoice_number }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field form-field-checkbox">
+                    <label for="status">Active</label>
+                   <input type="checkbox" id="status" name="active" {% if receipt.status %} checked {% endif %}>
+
+
+                </div>
+            </div>
+
+            <button type="submit" class="save-button">Update</button>
+        </div>
+    </form>
+
+    <script>
+        function fetchContactName(selectElement) {
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+            const contactId = selectedOption.value;
+
+            if (contactId) {
+                const contactName = selectedOption.getAttribute('data-name');
+                document.getElementById('contact_name').value = contactName || '';
+            } else {
+                document.getElementById('contact_name').value = '';
+            }
+        }
+    </script>
+    
+</body>
+</html>

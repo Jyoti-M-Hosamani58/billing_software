@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f7f7f7;
+        }
+
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            border: 1px solid #467ba6;
+            border-radius: 5px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 10px;
+            margin-left: 280; /* Adds space on the left side */
+        }
+
+        .form-header {
+            background-color: #3b5998;
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: left;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-field {
+            flex: 1 1 calc(25% - 20px); /* Flexbox to create a 4-column layout with spacing */
+            min-width: 150px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="checkbox"] {
+            margin: 0;
+        }
+
+        .form-field-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Space between the checkbox and label */
+            justify-content: flex-start;
+        }
+
+        .form-field-checkbox label {
+            margin-right: -90px; /* Move the label to the far left */
+        }
+
+        .save-button {
+            display: block;
+            width: 100px;
+            margin: 20px auto;
+            padding: 8px;
+            font-size: 14px;
+            background-color: #3b5998;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background-color: #3b5998;
+        }
+    </style>
+<!-- CSS: Fix Dropdown to Prevent Layout Shift -->
+<style>
+    /* Ensures the dropdown appears as an overlay */
+    .select2-container {
+        width: 100% !important; /* Keeps width consistent */
+    }
+
+    /* Forces dropdown to float above other elements */
+    .select2-container .select2-dropdown {
+        position: absolute !important;
+        z-index: 9999 !important; /* Ensures it's above everything */
+        width: auto !important; /* Keeps width normal */
+    }
+
+    /* Enables scrolling inside dropdown */
+    .select2-results {
+        max-height: 200px !important; /* Controls dropdown height */
+        overflow-y: auto !important; /* Enables scrolling */
+    }
+
+    /* Keeps the select field consistent */
+    .select2-selection--single {
+        height: 40px !important;
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+    }
+
+    /* Styling for Save button */
+    .save-btn {
+        margin-top: 20px;
+        background-color: #3b5998;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        border-radius: 5px;
+    }
+</style>
+
+<!-- Include jQuery & Select2 CSS & JS (CDN) -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+    {% include 'ui/screen.html' %}
+</head>
+
+<body>
+    {% include 'nav.html' %}
+    <form method="POST" action="{% url 'edit_payment' payment.payment_number %}">
+        {% csrf_token %}
+        <div class="form-container">
+            <div class="form-header">Edit Payment</div>
+
+            <!-- Row 1 -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="p_prefix">P.Prefix</label>
+                    <input type="text" id="p_prefix" name="p_prefix" value="{{ payment.p_prefix }}">
+                </div>
+                <div class="form-field">
+                    <label for="payment_date">Payment Date</label>
+                    <input type="date" id="payment_date" name="payment_date" value="{{ payment.payment_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-field">
+                    <label for="payment_number">Payment Number</label>
+                    <input type="text" id="payment_number" name="payment_number" value="{{ payment.payment_number }}" readonly>
+                </div>
+                <div class="form-field">
+                    <label for="credited_date">Credited Date</label>
+                    <input type="date" id="credited_date" name="credited_date" value="{{ payment.credited_date|date:'Y-m-d' }}">
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="contact">Select Contact</label>
+                    <select id="contact" name="contact" onchange="fetchContactName(this)">
+                        <option value="">Select</option>
+                            <option value="{{ payment.contact_id }}" selected>{{ payment.contact_name }}</option>
+                        {% for contact in contacts %}
+                            <option value="{{ contact.id }}" data-name="{{ contact.person }}" {% if contact.id == payment.contact %}selected{% endif %}>
+                                {{ contact.person }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="contact_name">Vendor Name</label>
+                    <input type="text" id="contact_name" name="contact_name" value="{{ payment.contact_name }}" readonly>
+                </div>
+                <div class="form-field">
+                    <label for="bank">Select Bank</label>
+                    <select id="bank" name="bank">
+                        <option value="">Select</option>
+                         <option value="{{ payment.bank_id }}" selected>{{ payment.bank }}</option>
+                        {% for bank in banks %}
+                            <option value="{{ bank.id }}" {% if bank.id == payment.bank %}selected{% endif %}>
+                                {{ bank.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="mode">Select Mode</label>
+                    <select id="mode" name="mode">
+                        <option value="">Select Mode</option>
+                        <option value="CASH" {% if payment.mode == 'CASH' %}selected{% endif %}>CASH</option>
+                        <option value="CHEQUE / DD" {% if payment.mode == 'CHEQUE / DD' %}selected{% endif %}>CHEQUE / DD</option>
+                        <option value="NEFT / RTGS" {% if payment.mode == 'NEFT / RTGS' %}selected{% endif %}>NEFT / RTGS</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="payment_amount">Payment Amount</label>
+                    <input type="text" id="payment_amount" name="payment_amount" value="{{ payment.payment_amount }}">
+                </div>
+
+                <div class="form-field">
+                    <label for="pref_number">REF.Number</label>
+                    <input type="text" id="pref_number" name="pref_number" value="{{ payment.pref_number }}">
+                </div>
+                <div class="form-field">
+    <label for="invoice_number">
+        <strong>Invoice Number</strong>
+    </label>
+
+    <select id="invoice_number"
+            name="invoice_number"
+            class="scrollable-dropdown">
+
+        <option value="">Select</option>
+
+        {% for invoice in invoices %}
+            <option value="{{ invoice }}"
+                {% if invoice|stringformat:"s" == payment.invoice_number|stringformat:"s" %}selected{% endif %}>
+                {{ invoice }}
+            </option>
+        {% empty %}
+            <option disabled>No invoices available</option>
+        {% endfor %}
+
+    </select>
+</div>
+
+                <div class="form-field form-field-checkbox">
+                    <label for="status">Active</label>
+                    <input type="checkbox" id="status" name="active" {% if payment.status == 'active' %}checked{% endif %}>
+                </div>
+            </div>
+
+            <button type="submit" class="save-button">Save</button>
+        </div>
+    </form>
+
+    <script>
+        function fetchContactName(selectElement) {
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+            const contactId = selectedOption.value;
+
+            if (contactId) {
+                // Fetch the contact name from the selected option's data-name attribute
+                const contactName = selectedOption.getAttribute('data-name');
+
+                // Set the contact name in the readonly input field
+                document.getElementById('contact_name').value = contactName || '';
+            } else {
+                // Clear the contact name if no contact is selected
+                document.getElementById('contact_name').value = '';
+            }
+        }
+
+        // Get the current date
+        const today = new Date();
+        const formattedDate = today.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+        // Set the default value for the receipt_date input
+        document.getElementById('payment_date').value = formattedDate;
+        document.getElementById('credited_date').value = formattedDate;
+    </script>
+</body>
+
+</html>

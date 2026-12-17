@@ -1,0 +1,10 @@
+{{ form.non_field_errors }}
+<div class="fields {% if filters %}filters{% endif %}">
+    {% for field in form %}
+        <div {% if field.field.widget.input_type == 'checkbox' %}class="check"{% endif %}>
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+</div>

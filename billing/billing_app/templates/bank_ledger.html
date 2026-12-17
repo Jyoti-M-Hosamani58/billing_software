@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+    <form method="get" action="">
+        <div class="header">Bank Ledger</div>
+
+        <div class="filters">
+
+            <div class="filter-group">
+                <label for="contact">Select Contact</label>
+                <select id="contact" name="contact">
+                    <option value="">All</option>
+                    <option value="">SBI</option>
+                </select>
+            </div>
+
+                        <div class="filter-group">
+                <label for="from">FROM</label>
+                <input type="date" id="from" name="from" placeholder="From">
+            </div>
+            <div class="filter-group">
+                <label for="to">TO</label>
+                <input type="date" id="to" name="to" placeholder="To">
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+                 <div class="header">Bank Ledger</div>
+            <thead>
+                <tr>
+                    <th rowspan="2">Date</th>
+                    <th rowspan="2">Mode</th>
+                    <th rowspan="2">Bank</th>
+                    <th rowspan="2">REF#</th>
+                    <th rowspan="2">ID</th>
+                    <th rowspan="2">Debit</th>
+                    <th rowspan="2">Credit</th>
+                    <th rowspan="2">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1 Jan 2024</td>
+                    <td>Sales Receipt</td>
+                    <td>SBI</td>
+                    <td>A-1234</td>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>0</td>
+                    <td class="action-links">
+                        <a href="#">Edit</a> | <a href="#"> View</a>
+                    </td>
+                </tr>
+
+                <!-- Add more rows as needed -->
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

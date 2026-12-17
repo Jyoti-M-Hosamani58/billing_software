@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Expenses{% endblock %} | Billing Software</title>
+    {% include 'ui/screen.html' %}
+    <style>
+        .expenses {max-width:1100px;margin:22px auto;padding:20px;background:white;border:1px solid #dae5eb;border-radius:12px;color:#123346}
+        .expenses * {box-sizing:border-box}
+        .expenses .bar,.expenses .actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .expenses .bar {justify-content:space-between;margin-bottom:18px}
+        .expenses h2 {font-size:21px;margin:0;color:#153647}
+        .expenses .fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+        .expenses .filters {grid-template-columns:repeat(5,minmax(0,1fr))}
+        .expenses label {display:block;font-size:14px;font-weight:600;margin:0 0 5px}
+        .expenses :is(input:not([type=checkbox]),select,textarea) {display:block;width:100%;min-width:0;height:39px;padding:7px;border:1px solid #c8d7df;border-radius:6px;font:inherit;font-size:14px;background:white}
+        .expenses textarea {resize:vertical;min-height:39px}
+        .expenses .check {display:flex;align-items:center;gap:8px;height:39px}
+        .expenses .check label {margin:0}
+        .expenses #status[type=checkbox] {margin:0;width:18px;height:18px;accent-color:#00796c}
+        .expenses .actions {margin:18px 0 0}
+        .expenses .primary {background:#00796c;color:white;border:0;border-radius:7px;padding:10px 20px;text-decoration:none;cursor:pointer}
+        .expenses .scroll {overflow:auto;margin:18px 0}
+        .expenses table {width:100%;border-collapse:collapse;white-space:nowrap}
+        .expenses th,.expenses td {text-align:left;padding:10px;border-bottom:1px solid #dde7ec}
+        .expenses th {background:#143a51;color:white}
+        .expenses .money {text-align:right;font-variant-numeric:tabular-nums}
+        .expenses .errorlist,.expenses .danger {color:#a52535}
+        .expenses .danger {background:transparent;border:0;padding:4px;cursor:pointer}
+        .expenses .inline {display:inline;margin-left:8px}
+        .expenses small {display:block;color:#536c79}
+        @media(max-width:950px){.expenses .fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:520px){.expenses .fields {grid-template-columns:1fr}.expenses {padding:12px}}
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="expenses">
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

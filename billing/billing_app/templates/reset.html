@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Billing Software</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+  
+    {% include 'ui/screen.html' %}
+</head>
+<body class="bs-auth">
+{% include 'ui/navigation.html' with admin=False %}
+{% include 'ui/auth.html' %}
+<div class="registration-form">
+
+{% if success %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.querySelector("form");
+    const popup = document.getElementById("successPopup");
+
+    if (form) form.style.display = "none";
+    if (popup) popup.style.display = "block";
+
+    setTimeout(function () {
+      window.location.href = "{% url 'userlogin' %}";
+    }, 5000);
+  });
+</script>
+{% endif %}
+
+<form method="POST" onsubmit="return validatePasswords();">
+  {% csrf_token %}
+
+  <header>
+    <h2>Reset Username and Password</h2>
+  </header>
+
+  <div style="text-align: center; color: red; font-size: 18px; font-weight: bold; margin-top: 10px;">
+    {% if msg %}
+    <p>{{ msg }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Existing Username -->
+  <div class="input-section" style="display: flex;">
+    <label for="existing_username">Existing Username</label>
+    <div class="input-container">
+      <i class="fa fa-user"></i>
+      <input type="text" id="existing_username" name="existing_username" value="{{ existing_username }}" readonly />
+    </div>
+  </div>
+
+  <!-- New Username -->
+  <div class="input-section" style="display: flex;">
+    <label for="new_username">New Username</label>
+    <div class="input-container">
+      <i class="fa fa-user"></i>
+      <input type="text" id="new_username" name="new_username" />
+    </div>
+  </div>
+
+  <!-- New Password -->
+  <div class="input-section" style="display: flex;">
+    <label for="new_password">New Password</label>
+    <div class="input-container">
+      <i class="fa fa-lock"></i>
+      <input type="password" id="new_password" name="new_password" value="{{ existing_password }}" oninput="toggleConfirmPassword()" />
+    </div>
+  </div>
+
+  <!-- Confirm Password -->
+  <div class="input-section" style="display: flex;">
+    <label for="confirm_password">Confirm New Password</label>
+    <div class="input-container">
+      <i class="fa fa-lock"></i>
+      <input type="password" id="confirm_password" name="confirm_password" />
+    </div>
+  </div>
+
+  <div>
+    <button type="submit" class="login-btn" style="width: 90%; margin-bottom: 20px;">Reset</button>
+  </div>
+</form>
+
+<!-- Success popup -->
+<div id="successPopup" style="display:none; text-align:center; padding: 20px;">
+  <p style="color:rgb(153, 153, 248); font-size:18px; font-weight:bold;">Details updated successfully. Please login again.</p>
+  <button onclick="redirectToLogin()" class="login-btn" style="background-color: rgb(153, 153, 248);">Sign in</button>
+</div>
+
+</div>
+
+<script>
+  function toggleConfirmPassword() {
+    const newPassword = document.getElementById('new_password').value.trim();
+    const confirmPassword = document.getElementById('confirm_password');
+
+    if (newPassword !== "") {
+      confirmPassword.setAttribute('required', 'required');
+    } else {
+      confirmPassword.removeAttribute('required');
+    }
+  }
+
+  function validatePasswords() {
+    const newPassword = document.getElementById("new_password").value.trim();
+    const confirmPassword = document.getElementById("confirm_password").value.trim();
+
+    // Only validate passwords if confirmPassword is filled
+    if (confirmPassword !== "") {
+      if (newPassword === "") {
+        alert("Please enter the New Password first.");
+        return false;
+      }
+      if (newPassword !== confirmPassword) {
+        alert("New Password and Confirm Password do not match.");
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function redirectToLogin() {
+    window.location.href = "{% url 'userlogin' %}";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    let sections = document.querySelectorAll(".input-section");
+    let current = 0;
+    sections[current].style.display = "flex";
+
+    document.querySelectorAll(".animated-button").forEach((btn, index) => {
+      btn.addEventListener("click", function () {
+        let input = sections[current].querySelector("input");
+        if (input.value.trim() !== "") {
+          sections[current].style.display = "none";
+          current++;
+          if (current < sections.length) {
+            sections[current].style.display = "flex";
+          } else {
+            document.getElementById("successPopup").style.display = "block";
+          }
+        }
+      });
+    });
+  });
+</script>
+
+</main>
+</body>
+</html>

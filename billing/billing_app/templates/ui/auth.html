@@ -1,0 +1,20 @@
+<style>
+body.bs-auth{display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box;background:linear-gradient(120deg,#deefee,#f4f7fb)!important}
+.bs-auth *{box-sizing:border-box}
+.bs-panel{display:grid;grid-template-columns:1.05fr 1fr;width:min(940px,100%);background:white;border-radius:24px;box-shadow:0 24px 64px #1034461c;overflow:hidden}
+.bs-side{background:radial-gradient(ellipse at 65% 45%,#12665f,transparent 68%),#103446;color:white;display:flex;flex-direction:column;justify-content:space-between;padding:42px;gap:25px}
+.bs-side strong{display:flex;align-items:center;gap:11px;font-size:21px;letter-spacing:-.7px}
+.bs-side .bs-art{width:100%}
+.bs-side p{margin:0;color:#c5e8e7;font-size:15px}
+.registration-form{align-self:center;padding:clamp(26px,5vw,60px)}
+.registration-form h1,.registration-form h2{font-size:30px;letter-spacing:-1px;line-height:1.2;margin:0 0 28px}
+.registration-form small{display:block;color:#00776d;font-size:12px;font-weight:700;letter-spacing:1.8px;margin-bottom:9px}
+.registration-form .input-section{display:flex;flex-direction:column;margin-bottom:18px;gap:7px}
+.registration-form label{font-weight:600;font-size:14px}
+.registration-form input{width:100%;height:46px;padding:0 13px;font-size:15px;border:1px solid #bdced7;border-radius:8px}
+.registration-form input[readonly]{background:#f2f6f8}
+.registration-form .fa,.registration-form .animated-button{display:none}
+.registration-form .login-btn{width:100%!important;height:48px;margin-top:10px;font-size:16px;cursor:pointer}
+@media(max-width:700px){body.bs-auth{padding:14px}.bs-panel{grid-template-columns:1fr}.bs-side{padding:24px}.bs-side .bs-art,.bs-side p{display:none}}
+</style>
+<main class="bs-panel"><section class="bs-side"><strong>{% include 'ui/mark.html' %} Billing Software</strong>{% include 'ui/art.html' %}<p>GST billing &nbsp; / &nbsp; Stock management</p></section>

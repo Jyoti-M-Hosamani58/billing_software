@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+
+{% include 'nav.html' %}
+
+<div class="header">List Purchase Bill</div>
+
+<form method="get" action="{% url 'list_purchase_invoice' %}">
+    <div class="filters">
+
+        <div class="filter-group">
+            <label for="invoice_number">Invoice #</label>
+            <input type="text" id="invoice_number" name="invoice_number" value="{{ invoice_number }}" placeholder="Enter Invoice">
+        </div>
+
+        <div class="filter-group">
+            <label for="contact">Company Name</label>
+          <select id="contact" name="contact">
+    <option value="">Select</option>
+    {% for contact in contacts %}
+        <option value="{{ contact }}" {% if contact == contact_name %}selected{% endif %}>
+            {{ contact }}
+        </option>
+    {% endfor %}
+</select>
+        </div>
+
+<div class="filter-group">
+    <label for="from">FROM</label>
+    <input
+        type="date"
+        id="from"
+        name="from"
+        value="{{ from_date }}"
+    >
+</div>
+
+      <div class="filter-group">
+    <label for="to">TO</label>
+    <input
+        type="date"
+        id="to"
+        name="to"
+        value="{{ to_date }}"
+    >
+</div>
+
+        <div class="filter-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="all" {% if status == 'all' %}selected{% endif %}>ALL</option>
+                <option value="active" {% if status == 'active' %}selected{% endif %}>ACTIVE</option>
+                <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>CANCELLED</option>
+            </select>
+        </div>
+
+        <div class="button-group">
+            <button type="submit">Search</button>
+              <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+        </div>
+
+    </div>
+</form>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>I.DATE</th>
+                <th>Invoice #</th>
+                <th>Company Name</th>
+                <th>Product Names</th>
+                <th>Total Payable</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for invoice in invoices %}
+                <tr>
+                    <td>{{ invoice.bill_date|date:"Y-m-d" }}</td>
+                    <td>{{ invoice.invoice_number }}</td>
+                   <td>{{ invoice.companyname }}</td>
+                    <td>{{ invoice.product_names }}</td>
+                    <td>{{ invoice.total_payable }}</td>
+                    <td>{{ invoice.status }}</td>
+
+                      <td class="action-links">
+    {% if invoice.invoice_number %}
+        <a href="{% url 'edit_purchase_invoice' invoice.invoice_number %}">Edit</a> |
+    {% else %}
+        <span style="color:red;">No Invoice</span> |
+    {% endif %}
+    
+    <a href="#" class="view-purchase" data-invoice="{{ invoice.invoice_number }}">View</a>
+</td>
+
+                    <!--    <a href="#" class="view-purchase" data-invoice="{{ invoice.invoice_number }}">View</a>-->
+                    <!--</td>-->
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No purchase invoices found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="purchaseModal" tabindex="-1" aria-labelledby="purchaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="purchaseModalLabel">Purchase Invoice Items</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" id="purchase-modal-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Item Name/Description</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>GST %</th>
+                            <th>GST Amount</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="purchase-items">
+                        <!-- AJAX DATA -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+$(document).on('click', '.view-purchase', function(e) {
+    e.preventDefault();
+
+    const invoiceNumber = $(this).data('invoice');
+
+    $.ajax({
+        url: `/get_purchase_items/${invoiceNumber}/`,
+        method: 'GET',
+        success: function(response) {
+            let rows = "";
+
+            if (response.items.length === 0) {
+                rows = "<tr><td colspan='8' class='text-center'>No items found.</td></tr>";
+            } else {
+                response.items.forEach(item => {
+                    rows += `
+                        <tr>
+                            <td>${invoiceNumber}</td>
+                            <td>${item.itemname} <br>  ${item.description}</td>
+                            <td>${item.qty}</td>
+                            <td>${item.bup}</td>
+                            <td>${item.gst}</td>
+                            <td>${item.tax_value}</td>
+                            <td>${item.total_gst}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            $("#purchase-items").html(rows);
+            $("#purchaseModal").modal("show");
+        },
+
+        error: function() {
+            alert("Failed to load purchase items.");
+        }
+    });
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+
+        .highlight {
+            background-color: #e6f7ff;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+<form method="get" action="">
+    <div class="header">Company Master List</div>
+
+    <div class="filters">
+        <div class="filter-group">
+            <label for="company_name">Company Name</label>
+            <input type="text" id="company_name" name="company_name" placeholder="Enter Company Name">
+        </div>
+        <div class="filter-group">
+            <label for="gst_number">GST Number</label>
+            <input type="text" id="gst_number" name="gst_number" placeholder="Enter GST Number">
+        </div>
+        <div class="filter-group">
+            <label for="place_supply">Place of Supply</label>
+            <input type="text" id="place_supply" name="place_supply" placeholder="Enter Place of Supply">
+        </div>
+        <div class="button-group">
+            <button type="submit">Search</button>
+            <button type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Company Name</th>
+                    <th>Print Company Name</th>
+                    <th>Address</th>
+                    <th>Invoice No Prefix</th>
+                    <th>GST Reg. Type</th>
+                    <th>GST Number</th>
+                    <th>Place of Supply</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                <tr>
+
+                    <td>{{ company.id }}</td>
+                    <td>{{ company.companyname }}</td>
+                    <td>{{ company.printcompanyname }}</td>
+                    <td>{{ company.address1 }} {{ company.address2 }} {{ company.address3 }}</td>
+                    <td>{{ company.invoice_no_prefix }}</td>
+                    <td>{{ company.gsttype }}</td>
+                    <td>{{ company.GST }}</td>
+                    <td>{{ company.placesupply }}</td>
+                    <td>
+                    <a href="{% url 'update_company' company_id=company.id %}">Edit</a> |
+
+
+                      <a href="{% url 'delete_company' company.id %}" onclick="return confirm('Are you sure you want to delete this company?')">Delete</a>
+
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No Company Details Found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+
+
+</html>

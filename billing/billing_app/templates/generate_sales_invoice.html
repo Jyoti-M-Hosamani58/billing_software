@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <title>Billing Software</title>
+  <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffe0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+              padding: 0; /* Added left and right padding */
+        }
+
+
+.invoice-details,
+.item-details {
+    padding: 0 5px; /* Add padding to invoice and item details */
+}
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+       .header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #e6e6a9 ;
+    font-weight: bold;
+    margin-top: 10px;  /* Add space above this section */
+
+
+}
+
+.header-section select {
+    margin-left: 10px;
+    padding: 5px;
+    margin-right: 50px;  /* This will move the dropdown a bit to the left */
+}
+
+        .header-section select,
+        .header-section input {
+            margin-left: 10px;
+            padding: 5px;
+        }
+
+        .invoice-form {
+            background-color: #f2f2a6;
+            border: 1px solid #999;
+            padding: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            flex: 1 1 150px;
+            padding-right: 10px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            flex: 2 1 calc(30%);
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+
+/* Ensure the table takes full width and removes extra spaces */
+.item-details table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.item-details th,
+.item-details td {
+    border: 1px solid #999;
+    text-align: center;
+    padding: 5px;  /* Adjust padding inside the cells */
+}
+
+/* Style for the table header */
+.item-details th {
+    background-color: #e6e6a9;
+    font-size: 0.85rem;
+}
+
+/* Adjust the input fields inside the table */
+.item-details td input {
+    width: 90%;  /* Adjust the width of the input fields */
+    padding: 3px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Slight space between input and textarea for description */
+.item-details td input + textarea {
+    margin-top: 2px;
+}
+
+/* Optional: Reduce padding for better space utilization */
+.item-details td {
+    padding: 5px;  /* Reduces padding inside table cells */
+}
+
+/* Header font size */
+.item-details th {
+    font-size: 0.9rem;
+    padding: 8px;
+}
+
+/* Style the input fields in the totals section (Sub.Total, R.Off, Bill Total) */
+.total-input {
+    width: 60%;  /* Make the input fields smaller */
+    padding: 3px;
+    text-align: left; /* Align input text to the left */
+    margin-left: 20px; /* Align input slightly to the left for a neat look */
+}
+
+/* Adjust the style of the last column input in the total section */
+tfoot td input {
+    width: 60%;  /* Adjust the width of the inputs in the totals section */
+    margin-left: 20px;  /* Space the inputs from the edge */
+    text-align: left;  /* Align text to the left inside inputs */
+}
+
+/* Ensure the total section inputs are positioned correctly below the last column */
+tfoot td {
+    padding: 5px;
+    text-align: left;
+}
+
+/* Additional space before the totals section */
+tfoot {
+    margin-top: 10px;  /* Add space before totals section */
+}
+
+/* Optional: Add bottom padding for the table */
+.item-details table tfoot {
+    margin-top: 15px;
+}
+
+
+
+        .action-buttons {
+            margin: 10px 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .action-buttons button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-buttons button:hover {
+            background-color: #45a049;
+        }
+
+        .action-buttons .remove-row {
+            background-color: #f44336;
+        }
+
+        .action-buttons .remove-row:hover {
+            background-color: #d32f2f;
+        }
+
+         .container {
+            width: 100%;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .invoice-details {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .invoice-row div {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .invoice-row div:last-child {
+            margin-right: 0;
+        }
+        .invoice-row input {
+            width: 180px;
+            padding: 4px;
+            margin-left:5px;
+        }
+        .item-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .item-table th, .item-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        .item-table th {
+            background-color: #f9f9f9;
+        }
+        .item-table input {
+            width: 100px;
+        }
+
+
+      .details-section {
+      margin: 20px 0;
+      padding: 10px;
+      background-color: #f9f9d8;
+      border: 1px solid #ccc;
+    }
+    .details-section h3 {
+      margin-bottom: 10px;
+
+    }
+    /* Other CSS styles */
+
+    .details-section .form-group {
+    display: flex;
+    justify-content: space-between; /* Arrange all items in one row */
+    gap: 20px; /* Space between input fields */
+    margin-bottom: 10px; /* Add space between rows */
+}
+
+.details-section .form-group .input-group {
+    flex: 1;
+    /* Stack the label below the textarea */
+}
+
+.details-section .form-group label {
+    margin-top: 5px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.details-section .form-group label {
+    margin-top: 5px;
+    font-size: 1.2rem;  /* Larger label size */
+    font-weight: bold;
+    color: #333;
+}
+
+    .details-section .form-group input,
+    .details-section .form-group textarea {
+        flex: 0 1 ;
+        font-size: 1rem; /* Adjust input and textarea font size */
+        padding: 5px; /* Make sure inputs and textareas have some padding */
+    }
+.details-section .form-group {
+    display: flex;
+    flex-wrap: wrap; /* Allows wrapping if needed */
+    gap: 20px; /* Adds space between the fields */
+    margin-bottom: 10px; /* Adds space between rows */
+}
+
+
+.details-section .form-group textarea {
+    flex: 1 1 200px; /* Ensures all textareas are the same size and can expand */
+    padding: 5px;
+    font-size: 1rem;
+}
+
+
+
+.details-section .form-group input[type="checkbox"] {
+    margin-top: 5px; /* Adds space above the checkbox */
+}
+
+.details-section .form-group label[for="active"] {
+    flex-basis: 100%; /* Ensures the Active label is on its own line */
+}
+
+
+    .form-group {
+      display: flex;
+      margin-bottom: 10px;
+    }
+    .form-group label {
+      flex: 1;
+      font-weight: bold;
+    }
+    .form-group input, .form-group textarea {
+      flex: 3;
+      padding: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .save-button {
+      text-align: center;
+    }
+    .save-button button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .save-button button:hover {
+      background-color: #0056b3;
+    }
+
+/* Add space below the itemname input and description box */
+#item-table-body input.itemname-input,
+#item-table-body textarea.item-description {
+    margin-bottom: 5px; /* Adjust the value to control the space */
+}
+
+
+    </style>
+<style>
+    .hide-column {
+        display: none;
+    }
+
+    .item-row .hide-column {
+        display: none;
+    }
+
+
+</style>
+    <!--Suggestion-->
+    <style>
+/* Styling the suggestions box */
+.suggestions-list {
+  display: none; /* Initially hide the suggestions box */
+  position: absolute;
+  background-color: #ffffff; /* Lighter background color */
+  width: 100%; /* Match the width of the input field */
+  max-width: 250px; /* Set a more reasonable maximum width */
+  box-shadow: 0px 12px 24px rgba(0, 0, 0, 0.15); /* Deeper shadow for a unique effect */
+  z-index: 1;
+  padding: 0;
+  margin-left: 12px; /* Adjust position of the suggestions box */
+  margin-top: -5px;
+  border-radius: 4px; /* Rounded corners for a soft look */
+  border: 1px solid #ffffff; /* Soft blue border */
+  list-style-type: disc; /* Show bullet points (dots) */
+  list-style-position: inside; /* Move the dot inside the container */
+  text-align: left; /* Ensure the text is aligned to the left */
+  padding-left: 15px; /* Move the dot to the right */
+}
+
+/* Styling the individual suggestions */
+.suggestions-list div {
+  padding: 10px 20px;
+  cursor: pointer;
+  background-color: #ffffff; /* White background for suggestions */
+  font-size: 14px; /* Slightly smaller font size */
+  color: #333; /* Dark text for better readability */
+  border-bottom: 1px solid #fffff; /* Light divider between items */
+  transition: background-color 0.2s ease; /* Smooth hover transition */
+  border-radius: 8px; /* Rounded corners for each item */
+  padding-left: 10px; /* Ensure text is aligned with the dot */
+  text-align: left; /* Ensure text inside each div is left-aligned */
+}
+
+/* Hover effect for suggestions */
+.suggestions-list div:hover {
+  background-color: #d9f2ff; /* Soft highlight on hover */
+}
+
+/* Remove the last border for the last suggestion */
+.suggestions-list div:last-child {
+  border-bottom: none;
+}
+
+/* Input wrapper to position the suggestions */
+.input-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Show the suggestions when the user types in the input field */
+.itemname-input:focus + .suggestions-list,
+.itemname-input:not(:placeholder-shown) + .suggestions-list {
+  display: block; /* Show suggestions when input is focused or has text */
+}
+
+    </style>
+<style>
+.po-dc-row{
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+.po-dc-row > div{
+    display: flex;
+    flex-direction: column;
+}
+</style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+  {% include 'nav.html' %}
+<form id="invoice-form" method="POST" action="{% url 'generate_sales_invoice' %}" enctype="multipart/form-data" onsubmit="return confirmSubmission(event)">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+    {% csrf_token %}
+
+
+    <div class="header-section">
+        <span>Billing Software</span>
+        <span>
+            <select id="companygst" name="companygst">
+                <option value="{{ company.GST }}">{{ company.GST }}</option>
+            </select>
+
+           <select id="last_inv" name="last_inv">
+    <option value="print" {% if last_inv_selected == "print" %}selected{% endif %}>Print</option>
+    <option value="item_only" {% if last_inv_selected == "item_only" %}selected{% endif %}>Item Only</option>
+    <option value="desc_item" {% if last_inv_selected == "desc_item" %}selected{% endif %}>Item & Desc.</option>
+    <option value="desc_only" {% if last_inv_selected == "desc_only" %}selected{% endif %}>Desc Only</option>
+</select>
+
+
+
+            Print Mode:
+            <input type="number" value="2" style="width: 40px;">
+
+            <select id="payment" name="payment">
+    <option value="-----" {% if payment_selected == "-----" %}selected{% endif %}>-----</option>
+    <option value="Credit" {% if payment_selected == "Credit" %}selected{% endif %}>Credit</option>
+    <option value="Cash" {% if payment_selected == "Cash" %}selected{% endif %}>Cash</option>
+</select>
+
+
+<!--        <select id="sales_po" name="sales_po">-->
+<!--            <option value="">Select P.O.</option>-->
+<!--            {% for po in sales_pos %}-->
+<!--                <option value="{{ po.po_number }}">{{ po.contact_name }} - {{ po.po_number }}</option>-->
+<!--            {% empty %}-->
+<!--                <option>No POs available</option>-->
+<!--            {% endfor %}-->
+<!--        </select>-->
+
+
+<!--            <select id="sales_dc" name="sales_dc">-->
+<!--                <option>Select D.C.</option>-->
+<!--            </select>-->
+        </span>
+    </div>
+
+    <div class="header">
+        <h3>Sales Invoice</h3>
+    </div>
+    <!-- Add Contact and Add Item Buttons -->
+<!--    <div class="action-buttons" style="margin: 10px 0;">-->
+<!--        <a href="{% url 'contact' %}" class="btn btn-primary">Add Contact</a>-->
+<!--        <a href="{% url 'item' %}" class="btn btn-secondary">Add Item</a>-->
+<!--    </div>-->
+
+    <div class="invoice-details">
+        <div class="invoice-row">
+            <div>
+                <label for="invoice_no_prefix">Invoice No Prefix:</label>
+                <input
+                    type="text" id="invoice_no_prefix" name="invoice_no_prefix" value="{{company.invoice_no_prefix}}{{ next_invoice_number }}"  oninput="resetInvoiceNumber()" readonly>
+            </div>
+            <div>
+                <label for="bill_date">Bill Date</label>
+                <input type="date" id="bill_date" name="bill_date">
+            </div>
+          <div>
+               <label for="invoice_number">Invoice Number:</label>
+              <input type="text" id="invoice_number" name="invoice_number" value="{{ next_invoice_number }}" oninput="updateInvoicePrefix()">
+           </div>
+
+            <div>
+                <label for="select-contact">Select Contact</label>
+               <select id="select-contact" name="contact" onchange="fetchAddress(this)" style="width:180px;" >
+                    <option value="" >Select Contact</option>
+                    {% for contact in contacts %}
+                        <option value="{{ contact.id }}" data-address="{{ contact.address }}">{{ contact.companyname }}</option>
+                    {% empty %}
+                        <option>No contacts available</option>
+                    {% endfor %}
+               </select>
+            </div>
+            <div>
+                <label for="contact-name">Contact Name</label>
+                <input type="text" id="contact-name" name="contact_name">
+            </div>
+            <div>
+                <label for="contact-gst">Contact GST Number</label>
+                <input type="text" id="contact-gst" name="gst_number">
+            </div>
+            <div>
+                <label for="place-of-supply">Place of Supply</label>
+                <select id="place-of-supply" name="statename" style="width:180px;">
+                     <option value="">Select State</option>
+                {% for state in states %}
+                    <option value="{{ state.statename }}"
+                        {% if company and company.placesupply == state.statename %}selected{% endif %}>
+                        {{ state.statename }}
+                    </option>
+                {% empty %}
+                    <option>No states available</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="invoice-row">
+            <div>
+                <label for="mobile">Mobile</label>
+                <input type="text" id="mobile" name="mobile">
+            </div>
+            <div>
+                <label for="pan-no">PAN No.</label>
+                <input type="text" id="pan-no" name="pan_no">
+            </div>
+            <div>
+                <label for="aadhar-no">Aadhar No.</label>
+                <input type="text" id="aadhar-no" name="aadhar_no">
+            </div>
+            <div>
+                <label for="eway-bill">E-way Bill No.</label>
+                <input type="text" id="eway-bill" name="e_way_bill_no">
+            </div>
+            <div>
+                <label for="vehicle-no">Vehicle No.</label>
+                <input type="text" id="vehicle-no" name="vehicle_no">
+            </div>
+            <div>
+                <label for="order-ref">Order Ref. No.</label>
+                <input type="text" id="order-ref" name="order_ref_no">
+            </div>
+            <div>
+                <label for="transporter">Transporter</label>
+                <input type="text" id="transporter" name="transporter">
+            </div>
+        </div>
+              <div class="invoice-row po-dc-row">
+            <div>
+    <label for="sales_po">Select P.O.</label>
+    <select id="sales_po" name="sales_po" style="width:180px;">
+        <option value="">Select P.O.</option>
+        {% for po in sales_pos %}
+            <option value="{{ po.po_number }}">
+                {{ po.contact_name }} - {{ po.po_number }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+
+<div>
+    <label for="sales_dc">Select D.C.</label>
+    <select id="sales_dc" name="sales_dc" style="width:180px;">
+        <option value="">Select D.C.</option>
+        {% for dc in incoming_dcs %}
+            <option value="{{ dc.indc_number }}">
+                {{ dc.contact_name }} - {{ dc.indc_number }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+        </div>
+    <div></div>    <div></div>
+    </div>
+
+<div class="item-details">
+    <h3>Item Details</h3>
+    <table>
+        <thead>
+            <tr>
+
+                <th>Item</th>
+                <th>GST%</th>
+                <th>Qty</th>
+                <th>RATE</th>
+                <th>AMT</th>
+                <th>T.I</th>
+                <th>B.Rate</th>
+                <th id="igst-header">IGST%</th>
+                <th id="sgst-header">SGST%</th>
+                <th id="cgst-header">CGST%</th>
+
+<!--                 <th>P.O. Number</th> &lt;!&ndash; New Column &ndash;&gt;-->
+<!--                <th>D.C. Number</th> &lt;!&ndash; New Column &ndash;&gt;-->
+                <th class="hide-column">IGST</th>
+                <th class="hide-column">SGST</th>
+                <th class="hide-column">CGST</th>
+                <th>T.GST</th>
+                <th>S.TOT</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="item-table-body"></tbody>
+
+        <tfoot>
+            <tr>
+                <td><b>Sub.Total:</b></td>
+                <td colspan="15"><input type="number" id="sub-total" name="sub_total" readonly class="total-input"></td>
+            </tr>
+            <tr>
+                <td colspan="15">
+                    <select id="round-off-select" style="display: none;">
+                        <option value="{{company.roundoff}}">f</option>
+
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><b>Round-Off Amount:</b></td>
+                <td colspan="15"><input type="number" id="round-off-amount" name="round_off_amount" readonly class="total-input"></td>
+            </tr>
+            <tr>
+                <td><b>Bill Total:</b></td>
+                <td colspan="15"><input type="number" id="bill-total" name="bill_total" readonly class="total-input"></td>
+            </tr>
+            <!-- Add Button -->
+            <tr>
+                <td colspan="15" style="text-align:center;">
+                    <button type="button" id="add-row-btn">Add</button>
+                </td>
+            </tr>
+        </tfoot>
+
+    </table>
+</div>
+
+
+    <div class="details-section">
+        <h3>Other Details</h3>
+        <div class="form-group">
+            <div class="input-group">
+                <label for="address">Invoice Address</label>
+                <textarea id="address" rows="3" name="address" ></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="delivery-address">Delivery Address</label>
+                <textarea id="delivery-address" rows="2" name="delivery_address"></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="terms">Terms and Condition</label>
+                <textarea id="terms" rows="2" name="salesterms">{{ company.salesterms }}</textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="bank-details">Bank Details</label>
+                <textarea id="bank-details" rows="2" name="bankdetails">{{ company.bankdetails }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="input-group">
+                <label for="active">Active</label>
+                <input type="checkbox" id="active" name="is_active" checked>
+            </div>
+        </div>
+
+        <div class="save-button">
+            <button type="submit">Save</button>
+
+        </div>
+
+    </div>
+</form>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- Add New Item Button (Hidden) -->
+<button type="button" class="btn btn-primary" id="addNewItemButton"
+        data-toggle="modal" data-target="#addNewItemModal" style="display:none;">
+  Add New Item
+</button>
+
+<!-- Add New Item Modal -->
+<div class="modal fade" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="addNewItemLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addNewItemLabel">Add New Item</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Success Message -->
+        <div id="successMessage" class="alert alert-success" style="display: none;">
+          Item added successfully!
+        </div>
+
+        <form id="addNewItemForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_itemname">Item Name:</label>
+                        <input type="text" id="new_itemname" class="form-control" name="itemname" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_prefix">Prefix:</label>
+                        <input type="text" id="new_prefix" class="form-control" name="prefix">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_hsn">HSN Code:</label>
+                        <input type="text" id="new_hsn" class="form-control" name="hsn" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_uom">UOM:</label>
+                        <select id="new_uom" name="uom" class="form-control" required>
+                            <option value="">SELECT</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_good">Is Good or Service:</label>
+                        <select id="new_good" name="good" class="form-control" required>
+                            <option value="">Select</option>
+                            <option value="goods">GOODS</option>
+                            <option value="services">SERVICES</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_rate">Rate / Unit:</label>
+                        <input type="text" id="new_rate" class="form-control" name="rate">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_ratefrom">Rate From:</label>
+                        <select id="new_ratefrom" name="ratefrom" class="form-control" required>
+                            <option value="">Select</option>
+                            <option value="frommaster">FROM - MASTER</option>
+                            <option value="previousinvoice">FROM - PREVIOUS INVOICE</option>
+                            <option value="previouscustinvoice">FROM - PREVIOUS CUST INVOICE</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_description">Description:</label>
+                        <textarea id="new_description" class="form-control" name="description"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_gst">GST:</label>
+                        <input type="text" id="new_gst" class="form-control" name="gst">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_cgst">CGST:</label>
+                        <input type="text" id="new_cgst" class="form-control" name="cgst">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_sgst">SGST:</label>
+                        <input type="text" id="new_sgst" class="form-control" name="sgst">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="new_igst">IGST:</label>
+                        <input type="text" id="new_igst" class="form-control" name="igst">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox" id="new_active" name="active" class="form-check-input">
+                <label for="new_active" class="form-check-label">Is Active</label>
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3 btn-block">Add Item</button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// FORM SUBMISSION WITH CSRF + AJAX
+$('#addNewItemForm').submit(function(event) {
+    event.preventDefault();
+
+    $.ajax({
+        url: "{% url 'add_new_item' %}",
+        type: "POST",
+        data: $(this).serialize(),  // Works correctly
+        success: function(response) {
+
+            $('#successMessage').show();
+
+            setTimeout(function() {
+                $('#successMessage').fadeOut();
+                $('#addNewItemModal').modal('hide');
+                $('#addNewItemForm')[0].reset();
+            }, 2000);
+        },
+        error: function(xhr) {
+            alert('There was an error adding the item.');
+            console.log(xhr.responseText);
+        }
+    });
+});
+
+// OPEN MODAL USING SHIFT + I
+$(document).keydown(function(event) {
+    if (event.shiftKey && event.key === 'I') {
+        $('#addNewItemButton').click();
+    }
+});
+
+// FETCH UOM ON MODAL OPEN
+$('#addNewItemModal').on('show.bs.modal', function () {
+    $.ajax({
+      url: "{% url 'get_uom' %}",
+      method: "GET",
+      success: function(data) {
+        var uomSelect = $('#new_uom');
+        uomSelect.empty();
+        uomSelect.append('<option value="">SELECT</option>');
+
+        data.forEach(function(unit) {
+          uomSelect.append('<option value="' + unit.uom + '">' + unit.uom + '</option>');
+        });
+      },
+      error: function() {
+        alert('Failed to load UOM data.');
+      }
+    });
+});
+</script>
+
+
+
+
+<!-- Add New Contact Button (Hidden) -->
+<button type="button" class="btn btn-primary" id="addNewContactButton" data-toggle="modal" data-target="#addNewContactModal" style="display:none;">
+  Add New Contact
+</button>
+
+<!-- Add New Contact Modal -->
+<div class="modal fade" id="addNewContactModal" tabindex="-1" role="dialog" aria-labelledby="addNewContactLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addNewContactLabel">Add New Contact</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Success Message Container -->
+        <div id="contactSuccessMessage" class="alert alert-success" style="display: none;">
+          Contact added successfully!
+        </div>
+        <form id="addNewContactForm">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="new_companyname">Company Name:</label>
+                    <input type="text" id="new_companyname" name="companyname" class="form-control" required>
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="new_prefix1">Prefix:</label>
+                    <input type="text" id="new_prefix1" name="prefix" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="new_person">Contact Person:</label>
+                    <input type="text" id="new_person" name="person" class="form-control">
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="new_number">Mobile Number:</label>
+                    <input type="text" id="new_number" name="number" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="new_website">Website:</label>
+                    <input type="text" id="new_website" name="website" class="form-control">
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="new_email">E-Mail:</label>
+                    <input type="email" id="new_email" name="email" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="new_note1">Note 1:</label>
+                    <input type="text" id="new_note1" name="note1" class="form-control">
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="new_note2">Note 2:</label>
+                    <input type="text" id="new_note2" name="note2" class="form-control">
+                </div>
+            </div>
+             <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="new_address">Invoice Address:</label>
+                <textarea id="new_address" name="address" rows="2" class="form-control" style="width:200px;"></textarea>
+            </div>
+            <div class="form-group col-md-6">
+                    <label for="new_gstRegType">GST Reg. Type:</label>
+                    <select id="new_gstRegType" name="gsttype" class="form-control">
+                        <option value="REGISTER">Registered</option>
+                        <option value="UNREGISTER">Unregistered</option>
+                        <option value="REGISTER-COMPOSITION">Registered Composition</option>
+                    </select>
+                </div>
+             </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="new_gst_number">GST Number:</label>
+                    <input type="text" id="new_gst_number" name="gst_number" class="form-control">
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="new_state_name">State Name:</label>
+                    <input type="text" id="new_state_name" name="state_name" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input type="checkbox" id="new_active1" name="active" class="form-check-input" checked>
+                <label for="new_active" class="form-check-label">Is Active</label>
+            </div>
+            <button type="submit" class="btn btn-success btn-block">Add Contact</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Handle form submission
+$('#addNewContactForm').submit(function(event) {
+    event.preventDefault();
+
+    $.ajax({
+        url: "{% url 'add_new_contact' %}",
+        type: "POST",
+        data: $(this).serialize(),
+        success: function(response) {
+            // Show the success message
+            $('#contactSuccessMessage').show();
+
+            // Hide the success message and modal after a few seconds
+            setTimeout(function() {
+                $('#contactSuccessMessage').fadeOut();
+                $('#addNewContactModal').modal('hide');
+
+                // Clear form fields
+                $('#addNewContactForm')[0].reset();
+
+                // Refresh the page to display the new contact
+                location.reload();
+            }, 3000);
+        },
+        error: function() {
+            alert('There was an error adding the contact.');
+        }
+    });
+});
+
+// Listen for Shift + C keypress and trigger button click
+$(document).keydown(function(event) {
+    if (event.shiftKey && event.key === 'C') {
+        $('#addNewContactButton').click();
+    }
+});
+</script>
+
+<style>
+  .modal-body {
+    padding: 15px;
+  }
+  .form-control {
+    font-size: 14px;
+    padding: 5px 10px;
+  }
+  .form-group label {
+    font-size: 13px;
+  }
+  .btn-block {
+    padding: 8px;
+  }
+</style>
+
+
+<!--Items-->
+<script>
+        function getUserGSTNumber() {
+        return document.getElementById('contact-gst')?.value || "";
+    }
+
+    // Function to calculate the amount, GST, and totals for a row
+    function calculateAmount(row) {
+        const rate = parseFloat(row.querySelector('.rate').value) || 0;
+        const qty = parseFloat(row.querySelector('.qty').value) || 1; // Default qty is 1 (float)
+        const gstPercentage = parseFloat(row.querySelector('.gst').value) || 0;
+        const amt = rate * qty;
+        row.querySelector('.amt').value = amt.toFixed(2); // Display AMT
+
+        const tiIncluded = row.querySelector('.ti').checked;
+        let bRate, subtotal, sgst, cgst, totalGST;
+        row.querySelector('.igst-percent').value = gstPercentage.toFixed(2);
+
+        row.querySelector('.sgst-percent').value = (gstPercentage / 2).toFixed(2);
+        row.querySelector('.cgst-percent').value = (gstPercentage / 2).toFixed(2);
+
+        const userGST = getUserGSTNumber();
+        const isKarnatakaGST = userGST.startsWith("29");
+
+        if (tiIncluded) {
+            bRate = amt / (1 + gstPercentage / 100);
+        } else {
+            bRate = amt;
+        }
+
+        if (isKarnatakaGST) {
+            sgst = (bRate * (gstPercentage / 2)) / 100;
+            cgst = sgst;
+            igst = 0;
+        } else {
+            igst = (bRate * gstPercentage) / 100;
+            sgst = 0;
+            cgst = 0;
+        }
+
+        totalGST = sgst + cgst + igst;
+        row.querySelector('.igst-percent').value = isKarnatakaGST ? "" : gstPercentage.toFixed(2);
+        row.querySelector('.sgst-percent').value = isKarnatakaGST ? (gstPercentage / 2).toFixed(2) : "";
+        row.querySelector('.cgst-percent').value = isKarnatakaGST ? (gstPercentage / 2).toFixed(2) : "";
+
+        row.querySelector('.igst').value = igst.toFixed(2);
+        row.querySelector('.sgst').value = sgst.toFixed(2);
+        row.querySelector('.cgst').value = cgst.toFixed(2);
+
+        subtotal = bRate + totalGST;
+        row.querySelector('.b-rate').value = bRate.toFixed(2);
+        row.querySelector('.total-gst').value = totalGST.toFixed(2);
+        row.querySelector('.st').value = subtotal.toFixed(2);
+
+        updateOverallTotal();
+    }
+
+    // Function to update the overall total for Sub.Total and Bill Total
+    function updateOverallTotal() {
+        let totalAmount = 0;
+        let totalGST = 0;
+
+        document.querySelectorAll('#item-table-body tr').forEach(row => {
+            const subtotal = parseFloat(row.querySelector('.st').value) || 0;
+            const gstAmount = parseFloat(row.querySelector('.total-gst').value) || 0;
+            totalAmount += subtotal;
+            totalGST += gstAmount;
+        });
+
+        const roundOffSelection = document.getElementById('round-off-select').value;
+
+        let roundOffAmount = 0;
+        if (roundOffSelection === "normal-roundoff") {
+            const decimalPart = totalAmount - Math.floor(totalAmount);
+            if (decimalPart >= 0.50) {
+                roundOffAmount = 1 - decimalPart;
+            } else {
+                roundOffAmount = -decimalPart;
+            }
+        }
+
+        const billTotal = totalAmount + roundOffAmount;
+
+        document.getElementById('sub-total').value = totalAmount.toFixed(2);
+        document.getElementById('round-off-amount').value = roundOffAmount.toFixed(2);
+        document.getElementById('bill-total').value = billTotal.toFixed(2);
+    }
+
+
+    function toggleGSTColumns() {
+    const userGST = getUserGSTNumber();
+    const isKarnatakaGST = userGST.startsWith("29");
+
+    // Get header elements
+    const igstHeader = document.getElementById('igst-header');
+    const sgstHeader = document.getElementById('sgst-header');
+    const cgstHeader = document.getElementById('cgst-header');
+
+    // Get all table rows
+    const rows = document.querySelectorAll('#item-table-body tr');
+
+    if (isKarnatakaGST) {
+        sgstHeader.style.display = "";
+        cgstHeader.style.display = "";
+        igstHeader.style.display = "none";
+
+        rows.forEach(row => {
+            row.querySelector('.igst-percent').closest('td').style.display = "none";
+            row.querySelector('.sgst-percent').closest('td').style.display = "";
+            row.querySelector('.cgst-percent').closest('td').style.display = "";
+        });
+
+    } else {
+        sgstHeader.style.display = "none";
+        cgstHeader.style.display = "none";
+        igstHeader.style.display = "";
+
+        rows.forEach(row => {
+            row.querySelector('.igst-percent').closest('td').style.display = "";
+            row.querySelector('.sgst-percent').closest('td').style.display = "none";
+            row.querySelector('.cgst-percent').closest('td').style.display = "none";
+        });
+    }
+
+    document.querySelectorAll('#item-table-body tr').forEach(row => calculateAmount(row));
+}
+
+    document.getElementById('contact-gst').addEventListener('input', toggleGSTColumns);
+
+    function fetchPONumbers() {
+        fetch('/get-po-numbers/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.error(`Error: ${data.error}`);
+                } else {
+                    const dropdowns = document.querySelectorAll('.po_number');
+                    dropdowns.forEach(dropdown => {
+                        dropdown.innerHTML = '';
+                        const defaultOption = document.createElement('option');
+                        defaultOption.value = '';
+                        defaultOption.textContent = 'Select P.O.';
+                        dropdown.appendChild(defaultOption);
+
+                        data.po_number.forEach(po => {
+                            const option = document.createElement('option');
+                            option.value = po.po_number;
+                            option.textContent = `${po.contact_name} - ${po.po_number}`;
+                            dropdown.appendChild(option);
+                        });
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching P.O. numbers:', error);
+                alert('An error occurred while fetching P.O. numbers.');
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchPONumbers);
+
+    function fetchDCNumbers() {
+        fetch('/get-dc-numbers/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.error(`Error fetching D.C. numbers: ${data.error}`);
+                    alert('An error occurred while fetching D.C. numbers.');
+                } else {
+                    const dropdowns = document.querySelectorAll('.indc_number');
+                    dropdowns.forEach(dropdown => {
+                        dropdown.innerHTML = '';
+                        const defaultOption = document.createElement('option');
+                        defaultOption.value = '';
+                        defaultOption.textContent = 'Select D.C';
+                        dropdown.appendChild(defaultOption);
+
+                        data.dc_number.forEach(dc => {
+                            const option = document.createElement('option');
+                            option.value = dc.indc_number;
+                            option.textContent = `${dc.contact_name} - ${dc.indc_number}`;
+                            dropdown.appendChild(option);
+                        });
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching D.C. numbers:', error);
+                alert('An error occurred while fetching D.C. numbers.');
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchDCNumbers);
+
+
+    function initializeTable() {
+        const tableBody = document.getElementById('item-table-body');
+        for (let i = 0; i < 10; i++) {
+            addNewRow(tableBody);
+        }
+    }
+
+  function addNewRow(tableBody) {
+    const maxRows = 70;
+    const currentRowCount = tableBody.getElementsByClassName('item-row').length;
+
+    if (currentRowCount < maxRows) {
+
+        const newRow = document.createElement('tr');
+        newRow.classList.add('item-row');
+
+        newRow.innerHTML = `
+
+<td style="width:220px;">
+    <input type="text"
+           class="itemname-input"
+           name="itemname_${currentRowCount}"
+           placeholder="Enter item name"
+           style="width:200px;">
+
+    <ul class="suggestions-list"
+        id="suggestions-list-${currentRowCount}"
+        style="display:none;"></ul>
+
+    <textarea class="item-description"
+              name="description_${currentRowCount}"
+              rows="2"
+              style="width:200px;"></textarea>
+</td>
+
+<td>
+    <input type="text"
+           class="gst"
+           name="gst_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td>
+    <input type="text"
+           class="qty"
+           name="qty_${currentRowCount}"
+           value="1"
+           oninput="validateQty(this)"
+           style="width:100px;">
+</td>
+
+<td>
+    <input type="text"
+           class="rate"
+           name="rate_${currentRowCount}"
+           style="width:100px;">
+</td>
+
+<td>
+    <input type="text"
+           class="amt"
+           name="amt_${currentRowCount}"
+           style="width:100px;">
+</td>
+
+<td style="width:60px; text-align:center;">
+    <input type="checkbox"
+           class="ti"
+           name="ti_${currentRowCount}">
+</td>
+
+<td>
+    <input type="text"
+           class="b-rate"
+           name="b_rate_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td>
+    <input type="text"
+           class="igst-percent"
+           name="igst_percent_${currentRowCount}"
+           readonly
+           style="width:80px;">
+</td>
+
+<td>
+    <input type="text"
+           class="sgst-percent"
+           name="sgst_percent_${currentRowCount}"
+           readonly
+           style="width:80px;">
+</td>
+
+<td>
+    <input type="text"
+           class="cgst-percent"
+           name="cgst_percent_${currentRowCount}"
+           readonly
+           style="width:80px;">
+</td>
+
+<td class="hide-column">
+    <input type="text"
+           class="igst"
+           name="igst_amount_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td class="hide-column">
+    <input type="text"
+           class="sgst"
+           name="sgst_amount_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td class="hide-column">
+    <input type="text"
+           class="cgst"
+           name="cgst_amount_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td>
+    <input type="text"
+           class="total-gst"
+           name="total_gst_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td>
+    <input type="text"
+           class="st"
+           name="st_${currentRowCount}"
+           readonly
+           style="width:100px;">
+</td>
+
+<td>
+    <button type="button"
+            class="remove-row-btn"
+            style="background:red;color:white;border:none;padding:5px 10px;cursor:pointer;">
+        X
+    </button>
+</td>
+
+`;
+
+        tableBody.appendChild(newRow);
+
+        // =========================
+        // ITEM FETCH
+        // =========================
+
+        newRow.querySelector('.itemname-input').addEventListener('input', function () {
+            fetchItemDetails(newRow.querySelector('.itemname-input'));
+        });
+
+        // =========================
+        // CALCULATIONS
+        // =========================
+
+        newRow.querySelector('.ti').addEventListener('change', function () {
+            calculateAmount(newRow);
+        });
+
+        newRow.querySelector('.qty').addEventListener('input', function () {
+            calculateAmount(newRow);
+        });
+
+        newRow.querySelector('.rate').addEventListener('input', function () {
+            calculateAmount(newRow);
+        });
+
+        // =========================
+        // REMOVE ROW
+        // =========================
+
+        newRow.querySelector('.remove-row-btn').addEventListener('click', function () {
+
+            const rows = tableBody.querySelectorAll('tr');
+
+            // If more than 1 row -> remove
+            if (rows.length > 1) {
+
+                newRow.remove();
+
+            } else {
+
+                // Clear last row instead of removing
+
+                newRow.querySelectorAll('input, textarea').forEach(field => {
+
+                    if (field.type === 'checkbox') {
+
+                        field.checked = false;
+
+                    } else {
+
+                        field.value = '';
+                    }
+
+                });
+
+                newRow.querySelector('.qty').value = 1;
+            }
+
+            updateOverallTotal();
+
+        });
+
+    } else {
+
+        alert('Maximum of 60 rows allowed!');
+
+    }
+}
+
+    document.getElementById('add-row-btn').addEventListener('click', function () {
+        const tableBody = document.getElementById('item-table-body');
+        addNewRow(tableBody);
+    });
+
+    document.addEventListener('DOMContentLoaded', initializeTable);
+</script>
+<script>
+
+document.getElementById('sales_po').addEventListener('change', function () {
+
+    const poNumber = this.value;
+
+    if (!poNumber) return;
+
+    fetch(`/get-po-items/?po_number=${poNumber}`)
+        .then(response => response.json())
+        .then(data => {
+
+            if (!data.success) return;
+
+            const tableBody = document.getElementById('item-table-body');
+
+            let rows = tableBody.querySelectorAll('tr');
+
+            data.items.forEach((item, index) => {
+
+                let row;
+
+                if (rows[index]) {
+
+                    row = rows[index];
+
+                } else {
+
+                    addNewRow(tableBody);
+
+                    rows = tableBody.querySelectorAll('tr');
+
+                    row = rows[index];
+                }
+
+                row.querySelector('.itemname-input').value = item.itemname || '';
+
+                row.querySelector('.item-description').value = item.description || '';
+
+if (item.gst && item.gst !== "null") {
+
+    row.querySelector('.gst').value = item.gst;
+
+    calculateAmount(row);
+
+} else {
+
+    // Fetch GST from Item table using itemname
+
+    fetch(`/get-item-gst/?itemname=${encodeURIComponent(item.itemname)}`)
+        .then(response => response.json())
+        .then(gstData => {
+
+            row.querySelector('.gst').value = gstData.gst || 0;
+
+            calculateAmount(row);
+
+        })
+        .catch(error => {
+
+            console.error('Error fetching GST from Item table:', error);
+
+            row.querySelector('.gst').value = 0;
+
+            calculateAmount(row);
+
+        });
+}
+                row.querySelector('.qty').value = item.qty || 1;
+
+                row.querySelector('.rate').value = item.rate || '';
+
+                calculateAmount(row);
+
+            });
+
+        })
+        .catch(error => {
+            console.error('Error fetching PO items:', error);
+        });
+
+});
+
+</script>
+<script>
+
+document.getElementById('sales_dc').addEventListener('change', function () {
+
+    const dcNumber = this.value;
+
+    if (!dcNumber) return;
+
+    fetch(`/get-dc-items/?indc_number=${dcNumber}`)
+        .then(response => response.json())
+        .then(data => {
+
+            if (!data.success) return;
+
+            const tableBody = document.getElementById('item-table-body');
+
+            let rows = tableBody.querySelectorAll('tr');
+
+            data.items.forEach((item, index) => {
+
+                let row;
+
+                if (rows[index]) {
+
+                    row = rows[index];
+
+                } else {
+
+                    addNewRow(tableBody);
+
+                    rows = tableBody.querySelectorAll('tr');
+
+                    row = rows[index];
+                }
+
+                row.querySelector('.itemname-input').value = item.itemname || '';
+
+                row.querySelector('.item-description').value = item.description || '';
+
+if (item.gst && item.gst !== "null") {
+
+    row.querySelector('.gst').value = item.gst;
+
+    calculateAmount(row);
+
+} else {
+
+    // Fetch GST from Item table using itemname
+
+    fetch(`/get-item-gst/?itemname=${encodeURIComponent(item.itemname)}`)
+        .then(response => response.json())
+        .then(gstData => {
+
+            row.querySelector('.gst').value = gstData.gst || 0;
+
+            calculateAmount(row);
+
+        })
+        .catch(error => {
+
+            console.error('Error fetching GST from Item table:', error);
+
+            row.querySelector('.gst').value = 0;
+
+            calculateAmount(row);
+
+        });
+}
+
+                row.querySelector('.qty').value = item.qty || 1;
+
+                row.querySelector('.rate').value = item.rate || '';
+
+                calculateAmount(row);
+
+            });
+
+        })
+        .catch(error => {
+            console.error('Error fetching DC items:', error);
+        });
+
+});
+
+</script>
+
+<!--Item Suggestion-->
+  <script>
+      // Function to fetch item suggestions
+function fetchItemSuggestions(inputField) {
+    const query = inputField.value.trim();
+    const suggestionsList = inputField.closest('td').querySelector('.suggestions-list');
+
+    // Clear previous suggestions
+    suggestionsList.innerHTML = '';
+
+    if (query.length > 0) {
+        fetch(`/get-item-suggestions/?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show the suggestions
+                    suggestionsList.style.display = 'block';
+
+                   data.items.forEach(item => {
+    const listItem = document.createElement('li');
+
+    // ✅ Show BOTH name + description
+    listItem.textContent = `${item.itemname} - ${item.description}`;
+
+    listItem.addEventListener('click', function () {
+        inputField.value = item.itemname;
+
+        const row = inputField.closest('tr');
+
+        // ✅ DIRECTLY FILL DATA (NO SECOND API CALL NEEDED)
+        row.querySelector('.item-description').value = item.description;
+
+        // ✅ Store ID (VERY IMPORTANT)
+        row.setAttribute('data-item-id', item.id);
+
+        suggestionsList.style.display = 'none';
+
+        // OPTIONAL: fetch full details if needed
+        fetch(`/get-item-details/?item_id=${item.id}`)
+            .then(res => res.json())
+            .then(data => {
+                row.querySelector('.gst').value = data.gst || '';
+                row.querySelector('.rate').value = data.rate || '';
+                calculateAmount(row);
+            });
+    });
+
+    suggestionsList.appendChild(listItem);
+});
+
+                } else {
+                    suggestionsList.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching item suggestions:', error);
+                suggestionsList.style.display = 'none';
+            });
+    } else {
+        suggestionsList.style.display = 'none';
+    }
+}
+
+// Add event listener to item input field for suggestion fetching
+document.addEventListener('DOMContentLoaded', function () {
+    const itemInputs = document.querySelectorAll('.itemname-input');
+    itemInputs.forEach(input => {
+        input.addEventListener('input', function () {
+            fetchItemSuggestions(input);
+        });
+    });
+});
+
+  </script>
+
+
+
+<!--Invoice Number-->
+<script>
+    function updateInvoicePrefix() {
+        // Get the invoice prefix from the company object
+        const invoicePrefix = "{{ company.invoice_no_prefix }}"; // Get the value from the template
+        const invoiceNumberInput = document.getElementById('invoice_number');
+        const invoicePrefixInput = document.getElementById('invoice_no_prefix');
+
+        // Update the invoice_no_prefix with the fetched invoice prefix and the updated invoice number
+        invoicePrefixInput.value = invoicePrefix + invoiceNumberInput.value;
+    }
+
+    // Call updateInvoicePrefix() immediately to sync on initial load
+    updateInvoicePrefix();
+</script>
+
+<!--Contact Fetching-->
+<script>
+    document.getElementById('select-contact').addEventListener('change', function () {
+        const contactId = this.value;
+        if (contactId) {
+            // Make an AJAX call to fetch contact details
+            fetch(`/get-contact-details/${contactId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Populate the respective fields with fetched data
+                        document.getElementById('contact-name').value = data.data.contact_name;
+                        document.getElementById('mobile').value = data.data.mobile;
+                        document.getElementById('contact-gst').value = data.data.gst_number;
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching contact details:', error);
+                });
+        } else {
+            // Clear fields if no contact is selected
+            document.getElementById('contact-name').value = '';
+            document.getElementById('mobile').value = '';
+            document.getElementById('contact-gst').value = '';
+        }
+    });
+
+</script>
+
+<!--Address Fetching-->
+<script>
+    function fetchAddress(selectElement) {
+        // Get the selected option element
+        var selectedOption = selectElement.options[selectElement.selectedIndex];
+
+        // Get the address from the data attribute of the selected option
+        var address = selectedOption.getAttribute('data-address');
+
+        // Find the invoice address textarea and set its value
+        document.getElementById('address').value = address;
+    }
+</script>
+
+<!--Form submisssion-->
+
+<script>
+    function confirmSubmission(event) {
+        event.preventDefault();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you want to save this sales bill?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, save it!',
+            cancelButtonText: 'No, cancel',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.getElementById('invoice-form');
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: data.error
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success!',
+                            text: 'Bill entry is done!',
+                            confirmButtonText: 'Print Invoice'
+                        }).then(() => {
+                            if (data.redirect_url) {
+                                window.location.href = data.redirect_url;
+                            }
+                        });
+                    }
+                })
+                .catch(() => {
+                    Swal.fire('Unexpected error', 'Something went wrong, please try again.', 'error');
+                });
+            } else {
+                Swal.fire('Cancelled', 'Submission was cancelled.', 'info');
+            }
+        });
+    }
+
+// On form submission (AJAX)
+$.ajax({
+    type: "POST",
+    url: $("#invoice-form").attr("action"),
+    data: new FormData(this),
+    processData: false,
+    contentType: false,
+    success: function(response) {
+        if (response.redirect_url) {
+            // If no error, redirect to the invoice print page
+            window.location.href = response.redirect_url;
+        }
+    },
+    error: function(response) {
+        // If error in response, display it in SweetAlert2 pop-up
+        if (response.responseJSON && response.responseJSON.error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: response.responseJSON.error
+            });
+        }
+    }
+});
+
+</script>
+
+
+
+  <!--Print mode-->
+<script>
+// Function to apply print-specific classes
+function applyPrintClass() {
+    const lastInvSelection = document.getElementById('last_inv').value;
+    const table = document.getElementById('item-table-body');
+
+    table.classList.remove('print-item-only', 'print-desc-only', 'print-desc-item');
+
+    if (lastInvSelection === 'item_only' || lastInvSelection === 'print') {
+        table.classList.add('print-item-only');
+    } else if (lastInvSelection === 'desc_only') {
+        table.classList.add('print-desc-only');
+    } else if (lastInvSelection === 'desc_item') {
+        table.classList.add('print-desc-item');
+    }
+}
+
+// Attach the print event
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('last_inv').addEventListener('change', applyPrintClass);
+    applyPrintClass(); // Initial load
+});
+
+</script>
+
+
+<script>
+    // Get the current date
+    const today = new Date();
+    const formattedDate = today.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+    // Set the default value for the bill_date input
+    document.getElementById('bill_date').value = formattedDate;
+</script>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</body>
+</html>

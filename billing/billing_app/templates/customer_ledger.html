@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+
+<body>
+    {% include 'nav.html' %}
+
+    <form method="get" action="">
+        <div class="header">Customer Ledger</div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="contact">Select Contact</label>
+                <select id="contact" name="contact_name">
+                    <option value="">All</option>
+                    {% for contact in contacts %}
+                        <option value="{{ contact.person }}" {% if request.GET.contact_name == contact.person %}selected{% endif %}>
+                            {{ contact.person }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+                <div class="filter-group">
+                    <label for="from_date">From Date</label>
+                    <input type="date" id="from_date" name="from" value="{{ from_date }}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="to_date">To Date</label>
+                    <input type="date" id="to_date" name="to" value="{{ to_date }}">
+                </div>
+
+            <div class="button-group">
+                <button type="submit">Search</button>
+                <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <div class="header">Customer Ledger</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>REF#</th>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Contact</th>
+                    <th>Mode</th>
+                    <th>Credit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in ledger_entries %}
+                <tr>
+                    <td>{{ transaction.ref }}</td>
+                    <td>{{ transaction.id }}</td>
+                    <td>{{ transaction.date }}</td>  <!-- Date is already formatted as YYYY-MM-DD in views.py -->
+                    <td>{{ transaction.contact }}</td>
+                    <td>{{ transaction.mode }}</td>
+                    <td>{{ transaction.credit }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+<!--Date-->
+  <script>
+    // Get the current date
+    const today = new Date();
+    const formattedDate = today.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+    // Set the default value for the adjustment_date input
+    document.getElementById('from_date').value = formattedDate;
+    document.getElementById('to_date').value = formattedDate;
+</script>
+
+</html>

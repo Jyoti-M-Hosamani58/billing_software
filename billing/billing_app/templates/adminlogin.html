@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing Software</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;400;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+<!--  background: linear-gradient(120deg, rgb(100, 57, 134), rgb(152, 174, 213));-->
+<!--   background: rgb(100, 57, 134);-->
+    {% include 'ui/screen.html' %}
+</head>
+<body class="bs-auth">
+{% include 'ui/auth.html' %}
+<div class="registration-form">
+  <header>
+    <small>ADMIN LOGIN</small><h1>Welcome back</h1>
+
+  </header>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="input-section email-section">
+      <i class="fa fa-user"></i>
+      <label for="login-name">Username</label>
+      <input id="login-name" type="text" name="name" placeholder="Enter your username" autocomplete="off" class="name" required>
+      <div class="animated-button">
+        <span class="icon-paper-plane"></span>
+      </div>
+    </div>
+    <div class="input-section password-section">
+      <i class="fa fa-lock"></i>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" name="password" placeholder="Enter your password" class="password" required>
+      <div class="animated-button">
+        <span class="icon-lock"></span>
+      </div>
+    </div>
+
+    <div>
+      <button type="submit" class="login-btn">Sign in</button>
+    </div>
+
+    <div style="text-align: center; color: red;">
+      {% if msg %}
+      <p>{{ msg }}</p>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    let sections = document.querySelectorAll(".input-section");
+    let current = 0;
+    sections[current].style.display = "flex";
+
+    document.querySelectorAll(".animated-button").forEach((btn, index) => {
+      btn.addEventListener("click", function () {
+        let input = sections[current].querySelector("input");
+        if (input.value.trim() !== "") {
+          sections[current].style.display = "none";
+          current++;
+          if (current < sections.length) {
+            sections[current].style.display = "flex";
+          } else {
+            document.querySelector(".success").style.display = "block";
+            setTimeout(() => {
+              document.querySelector("form").submit();
+            }, 1500);
+          }
+        }
+      });
+    });
+  });
+</script>
+</main>
+</body>
+</html>

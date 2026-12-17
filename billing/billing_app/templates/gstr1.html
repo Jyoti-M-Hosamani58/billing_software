@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+    <form method="get" action="">
+        <div class="header">GSTR-1</div>
+
+        <div class="filters">
+
+            <div class="filter-group">
+                <label for="contact">Select Item</label>
+                <select id="contact" name="contact">
+                    <option value="">All</option>
+                    <option value="">Item1</option>
+                </select>
+            </div>
+
+                        <div class="filter-group">
+                <label for="from">FROM</label>
+                <input type="date" id="from" name="from" placeholder="From">
+            </div>
+            <div class="filter-group">
+                <label for="to">TO</label>
+                <input type="date" id="to" name="to" placeholder="To">
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+         <div class="header">GST-R1 (B2B) CSV</div>
+            <thead>
+                <tr>
+                    <th rowspan="2">GSTIN</th>
+                    <th rowspan="2">Rec. Name</th>
+                    <th rowspan="2">I.No</th>
+                    <th rowspan="2">I.Date</th>
+                    <th rowspan="2">Value</th>
+                    <th rowspan="2">Place</th>
+                    <th rowspan="2">Reverse</th>
+                    <th rowspan="2">Type</th>
+                    <th rowspan="2">E-Com</th>
+                    <th rowspan="2">Rate</th>
+                    <th rowspan="2">App.%</th>
+                    <th rowspan="2">Tax.Value</th>
+                    <th rowspan="2">CESS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>12478995</td>
+                    <td>Prakash</td>
+                    <td>1</td>
+                    <td>1 Jan 2024</td>
+                    <td>34</td>
+                    <td>29-Karnataka</td>
+                    <td>N</td>
+                    <td>Regular</td>
+                    <td></td>
+                    <td>18</td>
+                    <td></td>
+                    <td>300</td>
+                    <td></td>
+
+                </tr>
+
+                <!-- Add more rows as needed -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-container">
+        <table>
+       <div class="header">GST-R1 (B2C) LARGE</div>
+            <thead>
+                <tr>
+                    <th rowspan="2">Invoice Number</th>
+                    <th rowspan="2">Invoice date</th>
+                    <th rowspan="2">Invoice Value</th>
+                    <th rowspan="2">Place Of Supply</th>
+                    <th rowspan="2">Rate</th>
+                    <th rowspan="2">Applicable % of Tax Rate</th>
+                    <th rowspan="2">Tax.Value</th>
+                    <th rowspan="2">Cess Amount</th>
+                    <th rowspan="2">E-Commerce GSTIN</th>
+                    <th rowspan="2">Sale from Bonded WH</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1 Jan 2024</td>
+                    <td>2</td>
+                    <td>135</td>
+                    <td>18</td>
+                    <td>A-1234</td>
+                    <td>18</td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>29</td>
+                    <td>29</td>
+
+                </tr>
+
+                <!-- Add more rows as needed -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-container">
+        <table>
+       <div class="header">GST-R1 (B2C) SMALL</div>
+            <thead>
+                <tr>
+                    <th rowspan="2">Type</th>
+                    <th rowspan="2">Place Of Supply</th>
+                    <th rowspan="2">Rate</th>
+                    <th rowspan="2">Applicable % of Tax Rate</th>
+                    <th rowspan="2">Tax.Value</th>
+                    <th rowspan="2">Cess Amount</th>
+                    <th rowspan="2">E-Commerce GSTIN</th>
+                    <th rowspan="2">Sale from Bonded WH</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+  <div class="table-container">
+        <table>
+       <div class="header">HSN CSV</div>
+            <thead>
+                <tr>
+                    <th rowspan="2">HSN</th>
+                    <th rowspan="2">DESCRIPTION</th>
+                    <th rowspan="2">UQC</th>
+                    <th rowspan="2">TOTAL QTY</th>
+                    <th rowspan="2">TOTLA VALUE</th>
+                    <th rowspan="2">TAX. VAL</th>
+                    <th rowspan="2">IGST</th>
+                    <th rowspan="2">CGST</th>
+                    <th rowspan="2">SGST</th>
+                    <th rowspan="2">CESS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

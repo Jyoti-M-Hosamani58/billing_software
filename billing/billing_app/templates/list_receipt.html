@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f7f7;
+        }
+
+        .content-container {
+            margin: 0 auto;
+            max-width: 1500px;
+            padding: 20px;
+            background-color: #fff;
+
+
+        }
+
+        .form-container {
+            width: 100%;
+            /*border: 1px solid #000;*/
+            border-radius: 4px;
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            background-color: #f0f8ff;
+            margin-bottom: 20px;
+            margin-top:10px
+        }
+
+        .form-header {
+            background-color: #3b5998;
+            color: white;
+            padding: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: left;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-field {
+            flex: 1;
+            min-width: 150px;
+            margin: 5px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-field input, .form-field select {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .search-button {
+            margin: 10px 0;
+            padding: 8px 15px;
+            font-size: 14px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background-color: #35608c;
+        }
+
+        .table-container {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            border: 1px solid #ccc;
+            text-align: center;
+            padding: 8px;
+        }
+
+        table th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .edit-link {
+            color: #467ba6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .edit-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+
+<body>
+    {% include 'nav.html' %}
+
+    <!-- Form to Filter/Search Receipts -->
+    <div class="form-container">
+        <div class="form-header">List Receipt</div>
+        <form method="GET">
+            <div class="form-row">
+             <div class="form-field">
+            <label for="receipt_number">Receipt #</label>
+            <input type="text" id="receipt_number" name="receipt_number" value="{{ receipt_number|default:'' }}">
+        </div>
+
+                <div class="form-field">
+                    <label for="contact">Contact</label>
+                    <select id="contact" name="contact">
+                        <option value="">Select</option>
+                        {% for contact in contacts %}
+                            <option value="{{ contact }}" {% if request.GET.contact == contact %}selected{% endif %}>
+                                {{ contact }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="from">FROM</label>
+                    <input type="date" id="from" name="from" value="{{ from_date }}">
+                </div>
+                <div class="form-field">
+                    <label for="to">TO</label>
+                    <input type="date" id="to" name="to" value="{{ to_date }}">
+                </div>
+                <div class="form-field">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="all" {% if request.GET.status == "all" %}selected{% endif %}>ALL</option>
+                        <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>ACTIVE</option>
+                        <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>CANCELLED</option>
+                    </select>
+                </div>
+            </div>
+            <button class="search-button" type="submit">Search</button>
+            <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+        </form>
+    </div>
+
+<!-- Table to Display Receipt List -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>R.DATE</th>
+                <th>R.ID</th>
+                <th>Receipt #</th>
+                <th>Contact</th>
+                <th>Receipt Amount</th>
+                <th>Inv#</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if receipts %}
+                {% for receipt in receipts %}
+                    <tr>
+                        <td>{{ receipt.receipt_date |date:"Y-m-d"  }}</td>
+                        <td>{{ receipt.id }}</td>
+                        <td>{{ receipt.receipt_number }}</td>
+                        <td>{{ receipt.contact_name }}</td>
+                        <td>{{ receipt.receipt_amount }}</td>
+                        <td>{{ receipt.invoice_number }}</td>
+                        <td>{{ receipt.status }}</td>
+                        <td><a href="{% url 'edit_receipt' receipt.receipt_number %}" class="edit-link">Edit</a></td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center;">No receipts found.</td>
+                </tr>
+
+            {% endif %}
+        </tbody>
+        <!-- Add a row for the total -->
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td><strong>Total</strong></td>
+                <td colspan="1"> <strong>{{ total_amount }}</strong></td>
+                <td ></td>
+                <td ></td>
+                <td ></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+</body>
+
+
+
+
+
+</html>

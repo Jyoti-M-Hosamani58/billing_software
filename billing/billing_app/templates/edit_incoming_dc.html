@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #ffffe0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        width: 95%;
+        margin: 20px auto;
+        padding: 0;
+    }
+
+    .invoice-details {
+        padding: 0 5px;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        color: #333;
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: #e6e6a9;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    .header-section select {
+        margin-left: 10px;
+        padding: 5px;
+        margin-right: 50px;
+    }
+
+    .header-section select,
+    .header-section input {
+        margin-left: 10px;
+        padding: 5px;
+    }
+
+    h3 {
+        text-align: center;
+    }
+
+    .invoice-details {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .invoice-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .invoice-row .form-group {
+        width: 14%; /* Adjust width to fit 7 columns in the first row */
+        margin-bottom: 10px;
+    }
+
+    .invoice-row label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        font-size: 1rem;
+    }
+
+    .invoice-row input,
+    .invoice-row select,
+    .invoice-row textarea {
+        width: 94%;
+        max-width: 150%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.95rem;
+    }
+
+    /* Adjust the last div for no margin */
+    .invoice-row div:last-child {
+        margin-right: 0;
+    }
+
+    /* Optionally, add a media query to handle smaller screens */
+    @media (max-width: 768px) {
+        .invoice-row .form-group {
+            width: 100%;
+        }
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column; /* Ensures the textarea appears directly below the label */
+        justify-content: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .form-group label {
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        width: 100%; /* Ensures that inputs span the full width of the container */
+        max-width: calc(100% - 10px); /* Adjust if necessary */
+    }
+
+    .form-group textarea {
+        width: 40%; /* Make the description span more width */
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+    }
+
+    /* Ensure the table takes full width and removes extra spaces */
+    .item-details table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    .item-details th,
+    .item-details td {
+        border: 1px solid #999;
+        text-align: center;
+        padding: 5px;  /* Adjust padding inside the cells */
+    }
+
+    /* Style for the table header */
+    .item-details th {
+        background-color: #e6e6a9;
+        font-size: 0.85rem;
+    }
+
+    /* Adjust the input fields inside the table */
+    .item-details td input.itemname-input {
+        width: 40%;  /* Adjust the width of the itemname input */
+        padding: 3px;
+        box-sizing: border-box;
+        margin: 0;
+    }
+
+    .item-details td input {
+        width: 90%;  /* Adjust the width of other input fields */
+        padding: 3px;
+        box-sizing: border-box;
+        margin: 0;
+    }
+
+    /* Slight space between input and textarea for description */
+    .item-details td input + textarea {
+        margin-top: 2px;
+    }
+
+    /* Optional: Reduce padding for better space utilization */
+    .item-details td {
+        padding: 5px;  /* Reduces padding inside table cells */
+    }
+
+    /* Header font size */
+    .item-details th {
+        font-size: 0.9rem;
+        padding: 8px;
+    }
+
+    /* Style the input fields in the totals section (Sub.Total, R.Off, Bill Total) */
+    .total-input {
+        width: 60%;  /* Make the input fields smaller */
+        padding: 3px;
+        text-align: left; /* Align input text to the left */
+        margin-left: 20px; /* Align input slightly to the left for a neat look */
+    }
+
+    /* Adjust the style of the last column input in the total section */
+    tfoot td input {
+        width: 60%;  /* Adjust the width of the inputs in the totals section */
+        margin-left: 20px;  /* Space the inputs from the edge */
+        text-align: left;  /* Align text to the left inside inputs */
+    }
+
+    /* Ensure the total section inputs are positioned correctly below the last column */
+    tfoot td {
+        padding: 5px;
+        text-align: left;
+    }
+
+    /* Additional space before the totals section */
+    tfoot {
+        margin-top: 10px;  /* Add space before totals section */
+    }
+
+    /* Optional: Add bottom padding for the table */
+    .item-details table tfoot {
+        margin-top: 15px;
+    }
+
+    /* Add space below the itemname input and description box */
+    #item-table-body input.itemname-input,
+    #item-table-body textarea.item-description {
+        margin-bottom: 5px; /* Adjust the value to control the space */
+    }
+
+.details-section {
+    display: flex;
+    flex-direction: column; /* Stack heading and save button vertically */
+    align-items: center; /* Center-align the content */
+    margin: 20px 0;
+    padding: 10px;
+    background-color: #f9f9d8;
+    border: 1px solid #ccc;
+}
+
+.details-section .section-heading {
+    text-align: center; /* Center the heading */
+    width: 100%; /* Ensure it spans the full width */
+    margin-bottom: 20px; /* Add space below the heading */
+}
+
+.details-section .form-fields {
+    display: flex;
+    flex-wrap: wrap; /* Wrap the form fields when necessary */
+    gap: 20px; /* Add space between fields */
+    justify-content: flex-start; /* Align fields to the left */
+    width: 100%; /* Ensure fields take full width */
+}
+
+.details-section .form-group {
+    flex: 1 1 22%; /* Each form group takes up 22% of the width */
+    min-width: 200px; /* Set a minimum width for each form group */
+    margin-bottom: 10px;
+}
+
+.details-section .form-group textarea {
+    width: 100%; /* Make textareas take full width within their container */
+    min-height: 40px;  /* Set a minimum height for textareas */
+}
+
+.details-section .form-group input[type="checkbox"] {
+    width: auto;  /* Checkbox width should fit properly */
+}
+
+.details-section .save-button {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px; /* Add space above the button */
+}
+
+.details-section .save-button button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+.details-section .save-button button:hover {
+    background-color: #0056b3;
+}
+
+
+</style>
+
+    <!--Suggestion-->
+    <style>
+/* Styling the suggestions box */
+.suggestions-list {
+  display: none; /* Initially hide the suggestions box */
+  position: absolute;
+  background-color: #ffffff; /* Lighter background color */
+  width: 100%; /* Match the width of the input field */
+  max-width: 250px; /* Set a more reasonable maximum width */
+  box-shadow: 0px 12px 24px rgba(0, 0, 0, 0.15); /* Deeper shadow for a unique effect */
+  z-index: 1;
+  padding: 0;
+  margin-left: 310px; /* Adjust position of the suggestions box */
+  margin-top: -5px;
+  border-radius: 4px; /* Rounded corners for a soft look */
+  border: 1px solid #ffffff; /* Soft blue border */
+  list-style-type: disc; /* Show bullet points (dots) */
+  list-style-position: inside; /* Move the dot inside the container */
+  text-align: left; /* Ensure the text is aligned to the left */
+  padding-left: 15px; /* Move the dot to the right */
+}
+
+/* Styling the individual suggestions */
+.suggestions-list div {
+  padding: 10px 20px;
+  cursor: pointer;
+  background-color: #ffffff; /* White background for suggestions */
+  font-size: 14px; /* Slightly smaller font size */
+  color: #333; /* Dark text for better readability */
+  border-bottom: 1px solid #fffff; /* Light divider between items */
+  transition: background-color 0.2s ease; /* Smooth hover transition */
+  border-radius: 8px; /* Rounded corners for each item */
+  padding-left: 10px; /* Ensure text is aligned with the dot */
+  text-align: left; /* Ensure text inside each div is left-aligned */
+}
+
+/* Hover effect for suggestions */
+.suggestions-list div:hover {
+  background-color: #d9f2ff; /* Soft highlight on hover */
+}
+
+/* Remove the last border for the last suggestion */
+.suggestions-list div:last-child {
+  border-bottom: none;
+}
+
+/* Input wrapper to position the suggestions */
+.input-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Show the suggestions when the user types in the input field */
+.itemname-input:focus + .suggestions-list,
+.itemname-input:not(:placeholder-shown) + .suggestions-list {
+  display: block; /* Show suggestions when input is focused or has text */
+}
+
+    </style>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f9;
+        margin: 0;
+        padding: 0;
+    }
+#contactModalLabel {
+    color: #004080; /* Set the color to blue */
+    font-weight:bold;
+    text-conteb:center;
+}
+
+
+    .modal-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+    }
+
+    .modal-content {
+        width: 400px;
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        color: #333;
+        overflow-y: auto;
+    }
+
+    .modal-content h2 {
+        text-align: center;
+        color: #004080;
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #004080;
+        border-radius: 4px;
+        background-color: #f9f9f9;
+        color: #333;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #0073e6;
+        outline: none;
+        background-color: #fff;
+    }
+
+    .btn-group input[type="submit"] {
+        padding: 10px 20px;
+        background-color: #004080;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        border-radius: 4px;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .btn-group input[type="submit"]:hover {
+        background-color: #0059b3;
+    }
+
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+    }
+
+    .checkbox-group label {
+        margin-left: 10px;
+    }
+
+    /* Close button styles */
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 20px;
+        color: #333;
+        cursor: pointer;
+    }
+
+    /* Modal background */
+    .modal-container {
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .modal-container.show {
+        visibility: visible;
+        opacity: 1;
+    }
+</style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+
+<form method="POST"
+      action="{% url 'edit_incoming_dc' indc_number=incoming_dc.indc_number %}"
+      id="incomingForm">
+    {% csrf_token %}
+   <input type="hidden" id="item_count" name="item_count" value="{{ items|length }}">
+        <div class="header-section">
+            <span>Billing Software</span>
+            <span>
+                <select id="companygst" name="companygst">
+                    {% for comp in companies %}
+                        <option value="{{ comp.GST }}" {% if comp.GST == incoming_dc.companygst %} selected {% endif %}>{{ comp.GST }}</option>
+                    {% endfor %}
+                </select>
+
+                <select id="print_mode" name="print_mode">
+                    <option value="print" {% if incoming_dc.print_mode == 'print' %} selected {% endif %}>Print</option>
+                    <option value="item_only" {% if incoming_dc.print_mode == 'item_only' %} selected {% endif %}>Item Only</option>
+                    <option value="desc_item" {% if incoming_dc.print_mode == 'desc_item' %} selected {% endif %}>Item & Desc.</option>
+                    <option value="desc_only" {% if incoming_dc.print_mode == 'desc_only' %} selected {% endif %}>Desc Only.</option>
+                </select>
+                Print Mode:
+                <input type="number" value="{{ incoming_dc.print_qty|default:2 }}" style="width: 40px;">
+
+            </span>
+        </div>
+
+        <div class="header">
+            <h3>Incoming D C</h3>
+        </div>
+
+        <div class="invoice-details">
+            <div class="invoice-row">
+
+
+                <div class="form-group">
+                    <label for="indc_date">DC Date:</label>
+                    <input type="date" id="indc_date" name="indc_date" value="{{ incoming_dc.indc_date }}">
+                </div>
+                <div class="form-group">
+                    <label for="indc_number">D C Number:</label>
+                    <input type="text" id="indc_number" name="indc_number" value="{{ incoming_dc.indc_number }}">
+                </div>
+                    <div class="form-group">
+                        <label for="select_contact">Select Contact:</label>
+                        <select id="select_contact" name="select_contact" onchange="fetchContactDetails(this)">
+                            <option value="">Select Contact</option>
+                            <option value="{{ incoming_dc.contact_id }}" selected>{{ incoming_dc.companyname }}</option>
+                            {% for contact in contacts %}
+                                <option value="{{ contact.id }}" data-address="{{ contact.address }}" data-name="{{ contact.contact_name }}" data-gst="{{ contact.gst_number }}"
+                                    {% if contact.id == incoming_dc.contact_id %} selected {% endif %}>
+                                    {{ contact.companyname }}
+                                </option>
+                            {% empty %}
+                                <option>No contacts available</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                <div class="form-group">
+                    <label for="contact_name">Contact Name:</label>
+                    <input type="text" id="contact_name" name="contact_name" value="{{ incoming_dc.contact_name }}">
+                </div>
+                <div class="form-group">
+                    <label for="contact_gst">Contact GST Number:</label>
+                    <input type="text" id="contact_gst" name="gst_number" value="{{ incoming_dc.gst_number }}">
+                </div>
+                <div class="form-group">
+                    <label for="place-of-supply">Place of Supply</label>
+                    <select id="place-of-supply" name="statename">
+                        <option value="">Select State</option>
+                        {% for state in states %}
+                            <option value="{{ state.statename }}" {% if state.statename == incoming_dc.statename %} selected {% endif %}>{{ state.statename }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="invoice-row">
+                <div>
+                    <label for="mobile">Mobile</label>
+                    <input type="text" id="mobile" name="mobile" value="{{ incoming_dc.mobile }}">
+                </div>
+                <div>
+                    <label for="pan_no">PAN No.</label>
+                    <input type="text" id="pan_no" name="pan_no" value="{{ incoming_dc.pan_no }}">
+                </div>
+                <div>
+                    <label for="aadhar_no">Aadhar No.</label>
+                    <input type="text" id="aadhar_no" name="aadhar_no" value="{{ incoming_dc.aadhar_no }}">
+                </div>
+                <div>
+                    <label for="e_way_bill_no">E-way Bill No.</label>
+                    <input type="text" id="e_way_bill_no" name="e_way_bill_no" value="{{ incoming_dc.e_way_bill_no }}">
+                </div>
+                <div>
+                    <label for="vehicle_no">Vehicle No.</label>
+                    <input type="text" id="vehicle_no" name="vehicle_no" value="{{ incoming_dc.vehicle_no }}">
+                </div>
+                <div>
+                    <label for="order_ref_no">Order Ref. No.</label>
+                    <input type="text" id="order_ref_no" name="order_ref_no" value="{{ incoming_dc.order_ref_no }}">
+                </div>
+                <div>
+                    <label for="transporter">Transporter</label>
+                    <input type="text" id="transporter" name="transporter" value="{{ incoming_dc.transporter }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="item-details">
+            <h3>Item Details</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>REMARKS</th>
+                    </tr>
+                </thead>
+                 <tbody id="item-table-body">
+                {% for item in items %}
+                   <tr class="item-row">
+                        <td>
+
+                            <input type="text" class="itemname-input" name="itemname_{{ forloop.counter }}" value="{{ item.itemname }}" placeholder="Enter item name">
+                                                  <ul class="suggestions-list"></ul>
+                            <textarea class="item-description" name="description_{{ forloop.counter }}" rows="2" cols="90">{{ item.description }}</textarea>
+                        </td>
+                        <td><input type="number" class="qty" name="qty_{{ forloop.counter }}" value="{{ item.qty }}" min="1"></td>
+                        <td><input type="text" class="remark" name="remark_{{ forloop.counter }}" value="{{ item.remark }}"></td>
+                        <input type="hidden" name="item_id_{{ forloop.counter }}" value="{{ item.id }}"> <!-- Hidden field for item ID -->
+                    </tr>
+
+                {% endfor %}
+            </tbody>
+                <tfoot>
+                    <td colspan="13" style="text-align:center;">
+                        <button type="button" id="add-row-btn">Add</button>
+                    </td>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="details-section">
+            <h3 class="section-heading">Other Details</h3>
+            <div class="form-fields">
+                <div class="form-group">
+                    <label for="invoice_address">DC Address</label>
+                    <textarea id="invoice_address" rows="2" name="invoice_address" class="form-control">{{ incoming_dc.invoice_address }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="delivery_address">Delivery Address</label>
+                    <textarea id="delivery_address" rows="2" name="delivery_address" class="form-control">{{ incoming_dc.delivery_address }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="salesterms">Terms & Conditions</label>
+                    <textarea id="salesterms" rows="2" name="salesterms" class="form-control">{{ incoming_dc.salesterms }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="active">Active</label>
+                    <div class="form-check">
+                        <input type="checkbox" id="active" name="is_active" {% if incoming_dc.is_active %}checked{% endif %}>
+                    </div>
+                </div>
+            </div>
+            <div class="save-button">
+                <button type="submit" >Save</button>
+            </div>
+        </div>
+    </form>
+
+
+
+
+    <script>
+    function fetchContactDetails(selectElement) {
+        const contactId = selectElement.value;
+        if (contactId) {
+            fetch(`/get-contact-details/${contactId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('contact_name').value = data.data.contact_name;
+                        document.getElementById('contact_gst').value = data.data.gst_number;
+                        document.getElementById('mobile').value = data.data.mobile;
+                        document.getElementById('invoice_address').value = data.data.address;
+                        document.getElementById('delivery_address').value = data.data.address;
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching contact details:', error);
+                });
+        } else {
+            document.getElementById('contact_name').value = '';
+            document.getElementById('contact_gst').value = '';
+            document.getElementById('mobile').value = '';
+             document.getElementById('invoice_address').value = '';  // Clear the DC Address field
+             document.getElementById('delivery_address').value = '';  // Clear the Delivery Address field
+        }
+    }
+</script>
+
+    <script>
+        // Get the current date
+        const today = new Date();
+        const formattedDate = today.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+        // Set the default value for the indc_date input
+        document.getElementById('indc_date').value = formattedDate;
+    </script>
+
+<script>
+function fetchItemDetailsById(itemId, inputField) {
+
+    const row = inputField.closest("tr");
+
+    if (!itemId) return;
+
+    fetch(`/get-item-details/?item_id=${encodeURIComponent(itemId)}`)
+        .then(response => response.json())
+        .then(data => {
+
+            if (data.error) return;
+
+            const desc = row.querySelector(".item-description");
+
+            if (desc) {
+                desc.value = data.description || "";
+            }
+
+        })
+        .catch(error => console.error(error));
+
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tableBody = document.getElementById("item-table-body");
+    const addRowBtn = document.getElementById("add-row-btn");
+    const itemCount = document.getElementById("item_count");
+
+    const maxRows = 20;
+
+    function addNewRow() {
+
+        let rowNo = tableBody.querySelectorAll(".item-row").length + 1;
+
+        if (rowNo > maxRows) {
+            alert("Maximum 20 rows allowed.");
+            return;
+        }
+
+        const newRow = document.createElement("tr");
+        newRow.className = "item-row";
+
+        newRow.innerHTML = `
+            <td>
+
+                <!-- IncomingDC Row ID -->
+                <input type="hidden"
+                       name="item_id_${rowNo}"
+                       value="">
+
+                <!-- Item Master ID -->
+                <input type="hidden"
+                       name="master_item_id_${rowNo}"
+                       value="">
+
+                <input type="text"
+                       class="itemname-input"
+                       name="itemname_${rowNo}"
+                       placeholder="Enter item name"
+                       autocomplete="off">
+
+                <ul class="suggestions-list"></ul>
+
+                <textarea
+                    class="item-description"
+                    name="description_${rowNo}"
+                    rows="2"
+                    cols="90"></textarea>
+
+            </td>
+
+            <td>
+
+                <input type="number"
+                       class="qty"
+                       name="qty_${rowNo}"
+                       value="1"
+                       min="1">
+
+            </td>
+
+            <td>
+
+                <input type="text"
+                       class="remark"
+                       name="remark_${rowNo}">
+
+            </td>
+        `;
+
+        tableBody.appendChild(newRow);
+
+        itemCount.value = rowNo;
+
+        const itemInput = newRow.querySelector(".itemname-input");
+
+        itemInput.addEventListener("input", function () {
+            fetchItemSuggestions(itemInput);
+        });
+
+        itemInput.addEventListener("focus", function () {
+            fetchItemSuggestions(itemInput);
+        });
+
+    }
+
+    addRowBtn.addEventListener("click", addNewRow);
+
+    document.querySelectorAll(".itemname-input").forEach(function(input){
+
+        input.addEventListener("input", function(){
+
+            fetchItemSuggestions(input);
+
+        });
+
+    });
+
+});
+</script>
+
+<!--Item Suggestion-->
+  <script>
+      // Function to fetch item suggestions
+function fetchItemSuggestions(inputField) {
+    const query = inputField.value.trim();
+    if (query.length >= 0) {
+    const suggestionsList = inputField.closest('td').querySelector('.suggestions-list');
+
+    // Clear previous suggestions
+    suggestionsList.innerHTML = '';
+
+    if (query.length > 0) {
+        fetch(`/get-item-suggestions/?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show the suggestions
+                    suggestionsList.style.display = 'block';
+
+                    data.items.forEach(item => {
+                        const listItem = document.createElement('li');
+                        listItem.textContent = item.itemname;
+                        listItem.addEventListener('click', function () {
+    inputField.value = item.itemname;
+    inputField.dataset.itemId = item.id;   // ✅ store ID
+
+    suggestionsList.style.display = 'none';
+
+    // set hidden field in same row
+    const row = inputField.closest('tr');
+    const hidden = row.querySelector('input[name^="master_item_id_"]');
+
+if (hidden) {
+    hidden.value = item.id;
+}
+
+    fetchItemDetailsById(item.id, inputField);
+});
+                        suggestionsList.appendChild(listItem);
+                    });
+                } else {
+                    suggestionsList.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching item suggestions:', error);
+                suggestionsList.style.display = 'none';
+            });
+    } else {
+        suggestionsList.style.display = 'none';
+    }
+}
+}
+
+// Add event listener to item input field for suggestion fetching
+document.addEventListener('DOMContentLoaded', function () {
+    const itemInputs = document.querySelectorAll('.itemname-input');
+    itemInputs.forEach(input => {
+        input.addEventListener('input', function () {
+            fetchItemSuggestions(input);
+        });
+    });
+});
+
+  </script>
+  
+<script>
+document.getElementById("incomingForm").addEventListener("submit", function (e) {
+    if (!confirm("Are you sure you want to update the Incoming DC?")) {
+        e.preventDefault();
+    }
+});
+</script>
+    
+</body>
+
+</html>

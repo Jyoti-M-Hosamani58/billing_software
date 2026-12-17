@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        .invoice {
+            width: 210mm;
+            height: 297mm;
+            padding: 10mm;
+            margin: auto;
+            border: 1.5px solid #000;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+        }
+
+        .invoice-inner {
+            border: 1.5px solid #000;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            box-sizing: border-box;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .details, .table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .details td, .details th, .table th, .table td {
+            padding: 5px;
+            border: 1.5px solid #000;
+            vertical-align: top;
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: auto; /* Push this element to the bottom of the content */
+            padding: 10px 10px 0 0;
+        }
+
+        .footer {
+            text-align: center;
+            border-top: 1.5px solid #000;
+            padding-top: 10px;
+        }
+
+        /* Styling for the navigation links */
+        .nav-links {
+            text-align: center;
+            font-size: 14px;  /* Increase font size */
+            margin-bottom: 20px;  /* Add space below the navigation */
+        }
+
+        .nav-links a {
+            margin: 0 10px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Message display */
+        .message {
+            text-align: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: black;
+            margin-top: 20px;
+        }
+
+        @media print {
+            .nav-links {
+                display: none;
+            }
+
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            .invoice {
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+                padding: 10mm;
+            }
+        }
+    </style>
+    <script>
+        // Function to update the message based on the selected link
+        function displayCopyType(copyType) {
+            let messageElement = document.getElementById('copyMessage');
+            if (copyType === 'original') {
+                messageElement.textContent = 'Original Copy';
+            } else if (copyType === 'duplicate') {
+                messageElement.textContent = 'Duplicate Copy';
+            } else if (copyType === 'triplicate') {
+                messageElement.textContent = 'Triplicate Copy';
+            }
+        }
+    </script>
+</head>
+<body>
+    {% load static %}
+
+    <!-- Navigation Links Section -->
+    <div class="nav-links">
+        <a href="javascript:void(0)" onclick="window.print();">Print |</a>
+        <a href="{% url 'purchase_list_po' %}"> List Bills |</a>
+        <a href="{% url 'purchase_add_po' %}"> Add New |</a>
+        <a href="{% url 'edit_purchase_po' po_number=purchase_po.po_number %}">Edit  |</a>
+        <a href="javascript:void(0)" onclick="displayCopyType('original');">Original |</a>
+        <a href="javascript:void(0)" onclick="displayCopyType('duplicate');"> Duplicate |</a>
+        <a href="javascript:void(0)" onclick="displayCopyType('triplicate');"> Triplicate </a>
+    </div>
+
+    <!-- Invoice Content -->
+    <div class="invoice">
+        <!-- Message Display Section -->
+        <div id="copyMessage" class="message"></div>
+        <div class="invoice-inner">
+            <div class="content">
+                <div class="header">
+                    <h1>Purchase P.O</h1>
+                </div>
+
+                <table class="details">
+                    <tr>
+<!--                        <td rowspan="3">-->
+<!--                            <img src="{% static 'img/logo.png' %}" alt="Logo" style="width: 90px; height:120px;">-->
+<!--                        </td>-->
+                        <td>
+                            <strong>{{ purchase_po.companyname }}</strong><br>
+                            <strong>GSTIN: {{ purchase_po.companygst }}</strong><br>
+                            <strong>Address: {{ purchase_po.delivery_address }}</strong><br>
+                        </td>
+                        <td>
+                            <strong>PO No.: {{ purchase_po.po_number }}</strong><br>
+                            <strong>PO Date: {{ purchase_po.po_date }}</strong><br>
+                            <strong>Delivery Date: {{ purchase_po.delivery_date }}</strong><br>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <strong>PO To: {{ purchase_po.contact_name }}</strong><br>
+                            <strong>{{ purchase_po.delivery_address }}</strong><br>
+                            <strong>GSTIN: {{ purchase_po.gst_number }}</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <strong>Kind Atten.: {{ purchase_po.kind }}</strong><br>
+                            <strong>PO Text.: {{ purchase_po.po_text }}</strong><br>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ITEM / DESCRIPTION</th>
+                            <th>HSN/SAC</th>
+                              <th>RATE</th>
+                                <th>QTY</th>
+                                  <th>UOM</th>
+                            <th>GST%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detail in item_details %}
+                        <tr>
+                              <td>
+                            {% if show_itemname %}
+                                {{ detail.item.itemname }}
+                            {% endif %}
+                            {% if show_description %}
+                                <br>{{ detail.item.description|default:"" }}
+                            {% endif %}
+                        </td>
+                            <td>{{ detail.hsn }}</td>
+                             <td>{{ detail.item.rate }}</td>
+                              <td>{{ detail.item.qty }}</td>
+                              <td>{{ detail.uom }}</td>
+                            <td>{{ detail.item.gst |floatformat:0 }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div style="margin-left: 10px;">
+                    <p><strong>Terms & Conditions:</strong></p>
+                    <p>{{ purchase_po.purchase_terms }}</p>
+                </div>
+
+                <div class="signature">
+                    <p><strong>Authorized Sign:</strong></p>
+                    <p>(FOR {{ company.printcompanyname }} )</p>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>***This is Computer Generated Invoice***</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+
+
+</html>

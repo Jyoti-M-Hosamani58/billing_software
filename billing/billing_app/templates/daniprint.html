@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        .invoice {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 5mm;
+            margin: auto;
+            border: 1.5px solid #000;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            font-size: 10px;  /* Adjust font size if needed */
+        }
+
+        .invoice-inner {
+              position: relative; /* Needed for absolute positioning of child elements */
+            min-height: 100%;
+            display: flex;
+            border: 1.5px solid #000;
+            padding:0px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            box-sizing: border-box;
+
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+             padding: 0px 0; /* Reduce space around header */
+            margin:  0;
+        }
+
+        .details, .table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .details td, .details th, .table th, .table td {
+            padding: 3px;
+            border: 1.5px solid #000;
+            vertical-align: top;
+        }
+
+
+.signature {
+    text-align: right;
+    margin-top: auto; /* Pushes to bottom */
+    padding: 5px 10px 0 0; /* Reduce padding */
+}
+
+
+
+        .footer {
+            text-align: center;
+            border-top: 1.5px solid #000;
+            padding-top: 0px;
+        }
+
+        /* Styling for the navigation links */
+        .nav-links {
+            text-align: center;
+            font-size: 14px;  /* Increase font size */
+            margin-bottom: 20px;  /* Add space below the navigation */
+        }
+
+        .nav-links a {
+            margin: 0 10px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Message display */
+        .message {
+            text-align: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: black;
+            margin-top: 2px;
+        }
+
+        @media print {
+            .nav-links {
+                display: none;
+            }
+
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            .invoice {
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+                padding: 5mm;
+            }
+        }
+.sales-terms {
+    margin-top: -10px !important; /* Move up */
+    margin-bottom: 0 !important; /* Remove unnecessary space */
+    padding-bottom: 0 !important;
+    text-align: left;
+    flex-grow: 0;
+    page-break-inside: avoid; /* Prevents from moving to next page */
+}
+.signature {
+    position: absolute;
+    bottom: 15mm; /* Moves it above sales terms */
+    right: 10px;
+    padding: 0;
+    margin: 0;
+}
+    </style>
+
+    <script>
+        // Function to update the message based on the selected link
+        function displayCopyType(copyType) {
+            let messageElement = document.getElementById('copyMessage');
+            if (copyType === 'original') {
+                messageElement.textContent = 'Original Copy';
+            } else if (copyType === 'duplicate') {
+                messageElement.textContent = 'Duplicate Copy';
+            } else if (copyType === 'triplicate') {
+                messageElement.textContent = 'Triplicate Copy';
+            }
+        }
+    </script>
+</head>
+<body>
+{% load static %}
+
+    <!-- Navigation Links Section -->
+     <div class="nav-links">
+        <a href="javascript:void(0)" onclick="window.print();">Print |</a>
+        <a href="{% url 'list_sales_invoice' %}"> List Bills |</a>
+        <a href="{% url 'edit_sales_invoice' invoice.invoice_number %}"> Edit |</a>
+        <a href="{% url 'generate_sales_invoice' %}"> Add New |</a>
+         <a href="javascript:void(0)" onclick="displayCopyType('original');">Original</a> |
+        <a href="javascript:void(0)" onclick="displayCopyType('duplicate');">Duplicate</a> |
+        <a href="javascript:void(0)" onclick="displayCopyType('triplicate');">Triplicate</a>
+    </div>
+
+
+
+
+    <!-- Invoice Content -->
+    <div class="invoice">
+            <!-- Message Display Section -->
+    <div id="copyMessage" class="message"></div>
+        <div class="invoice-inner">
+
+            <div class="content">
+                <div class="header">
+                    <h1>{{ company.printcompanyname }}</h1>
+  <p >OFFICE: {{ company.address1 }}</p>
+                    <p >{{ company.address2 }}</p>
+                    <p >{{ company.mobile }}</p>
+                    <p >{{ company.address3 }}</p>
+                    <p >{{ company.pincode }}</p>
+                    <p >GSTIN: {{invoice.companygst}}</p>
+<p style="text-align:left; padding-left:8px;" >Invoice Acc No.: {{ invoice.invoice_number }}</strong><br>
+                   <p style="text-align:left; padding-left:8px;" >Invoice Date: {{ invoice.bill_date }}</strong><br>
+                   <p style="text-align:left; padding-left:8px;" >Transportation By: {{ invoice.transporter }}</strong><br>
+
+                </div>
+
+        <table class="details">
+                     <tr>
+        <th colspan="3" style="text-align: center; font-weight: bold; font-size: 16px; text-transform: uppercase;">
+            TAX INVOICE
+        </th>
+    </tr>
+            <tr>
+                <td style="padding:3px;">
+                     <strong>Billing Address</strong><br>
+                     <h4>{{ company.printcompanyname }}</h4>
+                      <strong>{{ company.address2 }}</strong><br><br>
+                        <strong>{{invoice.address}}</strong><br>
+                          <strong>GSTIN: {{invoice.gst_number}}</strong><br>
+                        <strong>PIN: {{ company.pincode }}</strong><br>
+                   <strong>State: {{invoice.statename}}</strong><br>
+                    <strong>Ph: {{invoice.mobile}}</strong><br>
+
+                </td>
+                <td style="padding:3px;">
+                     <strong>Shipping Address</strong><br>
+                     <h4>{{ company.printcompanyname }}</h4>
+                      <strong>{{ company.address2 }}</strong><br><br>
+
+                    <strong>{{invoice.address}}</strong><br>
+
+                          <strong>GSTIN: {{invoice.gst_number}}</strong><br>
+                        <strong>PIN: {{ company.pincode }}</strong><br>
+                   <strong>State: {{invoice.statename}}</strong><br>
+                    <strong>Ph: {{invoice.mobile}}</strong><br>
+
+
+
+                </td>
+                <td style="padding:3px;">
+                    <br><br>
+                     <strong style="padding-top:5px;">Invoice No:{{ invoice.invoice_number }}</strong><br>
+                    <strong style="padding-top:5px;">Date: {{ invoice.bill_date }}</strong><br>
+                        <strong style="padding-top:5px;">Vehicle Number: {{invoice.vehicle_no}}</strong><br>
+                    <strong style="padding-top:5px;">Your P.O. No.: {% if invoice.po_number %}{{invoice.po_number}}{% else %}&nbsp;{% endif %}</strong><br>
+                  <strong style="padding-top:5px;">Your D.C. No.: {% if invoice.indc_number %}{{invoice.indc_number}}{% else %}&nbsp;{% endif %}</strong><br>
+                    <strong style="padding-top:5px;">E-Way Bill No.: {{invoice.e_way_bill_no}}</strong><br>
+                    <strong style="padding-top:5px;">Destination: {{ invoice.transporter }}</strong><br>
+
+
+                  <!--<strong>Bill Mode: {{invoice.payment}}</strong><br>-->
+
+
+                     <!--<strong>Aadhar No.: {{invoice.aadhar_no}}</strong><br>-->
+
+                </td>
+            </tr>
+        </table>
+
+<table class="table" border="1" cellspacing="0" cellpadding="5">
+    <thead>
+        <tr>
+            <th rowspan="2">Sl No.</th>
+            <th rowspan="2">ITEM / DESCRIPTION</th>
+            <th rowspan="2">HSN/SAC</th>
+            <th rowspan="2">Quantity</th>
+            <th rowspan="2">Rate</th>
+            <th rowspan="2">Taxable<br> Value</th>
+            <th colspan="2">GST</th> <!-- Spanning GST Rate% and Amount -->
+            <th rowspan="2">Total</th>
+        </tr>
+        <tr>
+            <th>Rate%</th>
+            <th>Amt</th>
+        </tr>
+    </thead>
+
+<tbody>
+    {% for i in "1234567890" %}
+    <tr>
+        <td style="border: 1px solid black;">{{ forloop.counter }}</td>
+
+        {% with items|length as total_items %}
+            {% if forloop.counter <= total_items %}
+                {% with item=items|slice:forloop.counter|last %}
+                    <td style="border: 1px solid black;">
+                        {% if show_itemname %}
+                            {{ item.detail.itemname }}
+                        {% endif %}
+                        {% if show_description %}
+                            <br>{{ item.detail.description|default:"" }}
+                        {% endif %}
+                    </td>
+                    <td style="border: 1px solid black;">{{ item.hsncode }}</td>
+                    <td style="border: 1px solid black;">{{ item.item.qty }}</td>
+                    <td style="border: 1px solid black;">{{ item.item.rate }}</td>
+                    <td style="border: 1px solid black;">{{ item.item.amt }}</td>
+                    <td style="border: 1px solid black;">{{ item.item.gst }}%</td>
+                    <td style="border: 1px solid black;">{{ item.gst_amount }}</td>
+                    <td style="border: 1px solid black;">{{ item.item.st }}</td>
+                {% endwith %}
+            {% else %}
+                <!-- Empty Cells for Rows with No Data -->
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+                <td style="border: 1px solid black;">&nbsp;</td>
+            {% endif %}
+        {% endwith %}
+    </tr>
+    {% endfor %}
+
+    <!-- TOTAL QUANTITY ROW -->
+    <tr>
+        <td style="border: 1px solid black; font-weight: bold;" colspan="3">Total Quantity</td>
+        <td style="border: 1px solid black; font-weight: bold;">{{ total_qty }}</td>
+        <td style="border: 1px solid black;" colspan="5">&nbsp;</td>
+    </tr>
+</tbody>
+
+
+<tbody>
+    <tr>
+        <!-- Left side: Bank Details -->
+        <td colspan="3" style="text-align: left; vertical-align: top; padding: 10px; border: 1px solid black;">
+            <strong>Our Bank Details:</strong>
+            <pre style="margin: 0;">{{ invoice.bankdetails }}</pre><br><br>
+            <strong>PAN No:</strong> {{ invoice.pan_no }}<br>
+
+        </td>
+
+        <!-- Right side: Amount Details -->
+        <td colspan="7" style="text-align: right; vertical-align: top; padding: 0; border: 1px solid black;">
+            <table style="width: 100%; border-collapse: collapse; border: 1px solid black;">
+                <tr>
+                    <th style="text-align: right; font-weight: bold; padding: 5px; border: 1px solid black;">Description</th>
+                    <th style="text-align: right; font-weight: bold; padding: 5px; border: 1px solid black;">Amount</th>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">Gross Amount:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">{{ total_taxable_value }}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">Taxable Amount:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">{{ total_taxable_value }}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">TCS @0.100% Amt:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">{{ gst_amount }}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">CGST:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;"><strong>{{ total_cgst }}</strong></td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">SGST:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;"><strong>{{ total_sgst }}</strong></td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">IGST:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;"><strong>{{ total_igst }}</strong></td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">Total Tax:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;"><strong>{{ total_Gst }}</strong></td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;">Invoice Amount:</td>
+                    <td style="text-align: right; padding: 5px; border: 1px solid black;"><strong>{{ invoice.bill_total }}</strong></td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</tbody>
+<tbody>
+    <tr>
+        <td id="total-in-words" colspan="3" style="border: none; padding: 5px; text-align: left;"></td>
+    </tr>
+</tbody>
+
+
+</table>
+
+
+
+
+
+                <div   class="sales-terms" >
+
+                    <p>{{ invoice.salesterms }}</p>
+                    <p>Coustmer's sign /Mob.No</p>
+                </div>
+
+                <div class="signature">
+                     <p>(For {{ company.printcompanyname }})</p>
+
+                    <p><strong>Authorized Sign:</strong></p>
+
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>***This is Computer Generated Invoice***</p>
+            </div>
+        </div>
+    </div>
+     <script>
+        function numberToWords(num) {
+            const ones = [
+                '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+                'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+            ];
+            const tens = [
+                '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'
+            ];
+            const thousands = ['', 'thousand', 'million', 'billion'];
+
+            if (num === 0) return 'zero';
+
+            let words = '';
+            let i = 0;
+
+            while (num > 0) {
+                if (num % 1000 !== 0) {
+                    words = `${convertHundreds(num % 1000)} ${thousands[i]} ${words}`;
+                }
+                num = Math.floor(num / 1000);
+                i++;
+            }
+            return words.trim();
+        }
+
+        function convertHundreds(num) {
+            const ones = [
+                '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+                'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+            ];
+            const tens = [
+                '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'
+            ];
+
+            if (num === 0) return '';
+            if (num < 20) return ones[num];
+            if (num < 100) return `${tens[Math.floor(num / 10)]} ${ones[num % 10]}`;
+            return `${ones[Math.floor(num / 100)]} hundred ${convertHundreds(num % 100)}`;
+        }
+
+        const totalAmount = {{ invoice.sub_total }};
+        const totalInWords = numberToWords(totalAmount);
+        document.getElementById('total-in-words').innerText = `Rupees: ${totalInWords.charAt(0).toUpperCase() + totalInWords.slice(1)} only`;
+    </script>
+</body>
+</html>

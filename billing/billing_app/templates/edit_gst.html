@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing Software</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css">
+    {% include 'ui/screen.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+{% include 'ui/navigation.html' with admin=False %}
+<div class="container mt-5">
+    <h2>Edit GST for {{ contact.person }}</h2>
+    <form action="" method="post">
+        {% csrf_token %}
+
+                <div class="form-group">
+                <label for="state_name">State Name:</label>
+                <select id="state_name" name="state_name" class="form-control">
+                    <option value="">Select State</option>
+                    {% for state in states %}
+                    <option value="{{ state.statename }}" {% if contact.state_name == state.statename %}selected{% endif %}>
+                        {{ state.statename }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+                     <div class="form-group">
+                        <label for="gst_number">GST Number:</label>
+                        <input type="text" id="gst_number" name="gst_number" class="form-control" value="{{ contact.gst_number }}">
+                    </div>
+        <button type="submit" class="btn btn-primary"  >Save</button>
+        <a href="{% url 'contact' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+<script>
+function updateGSTCode() {
+    var stateDropdown = document.getElementById("state_name");
+    var selectedOption = stateDropdown.options[stateDropdown.selectedIndex];
+    var gstCode = selectedOption.value;  // GST code is stored as value
+
+    document.getElementById("gst_code").value = gstCode;
+}
+</script>
+
+
+</body>
+</html>

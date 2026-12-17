@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+
+    <form method="get" action="">
+        <div class="header">Stock Ledger</div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="item">Select Item</label>
+                <select id="item" name="item">
+                    <option value="">All</option>
+                    {% for item in items %}
+                        <option value="{{ item.itemname }}" {% if item.itemname == request.GET.item %}selected{% endif %}>{{ item.itemname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="from">FROM</label>
+                <input type="date" id="from" name="from" value="{{ request.GET.from }}">
+            </div>
+
+            <div class="filter-group">
+                <label for="to">TO</label>
+                <input type="date" id="to" name="to" value="{{ request.GET.to }}">
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Search</button>
+                   <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>REF#</th>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>Item</th>
+                    <th>Contact</th>
+                    <th>Inward</th>
+                    <th>Outward</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in ledger_entries %}
+                    <tr>
+                        <td>{{ entry.invoice_number }}</td>
+                        <td>{{ entry.id }}</td>
+                        <td>{{ entry.bill_date |date:"Y-m-d"  }}</td>
+                        <td>{{ entry.mode }}</td>
+                        <td>{{ entry.itemname }}</td>
+                        <td>{{ entry.contact_name }}</td>
+                        <td>{% if entry.mode == 'PURCHASE' %}{{ entry.qty }}{% else %}{% endif %}</td>
+                        <td>{% if entry.mode == 'SALE' %}{{ entry.qty }}{% else %}{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">No records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+
+</html>

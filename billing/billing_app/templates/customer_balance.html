@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+
+    <form method="get" action="">
+        <div class="header">Contact Balance</div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="contact">Select Contact</label>
+
+                   <select id="contact" name="contact">
+                    <option value="">All</option>
+                    {% for contact in contacts %}
+                        <option value="{{ contact.person }}" {% if contact.person == selected_contact %}selected{% endif %}>
+                            {{ contact.person }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Search</button>
+                <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Contact Name</th>
+                    <th>Sales Amount</th>
+                    <th>Received Amount</th>
+                    <th>Incr. Balance</th>
+                    <th>Decr. Balance</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customer_data %}
+                <tr>
+                    <td>{{ customer.contact_name }}</td>
+                    <td>{% if customer.sales_amount > 0 %}{{ customer.sales_amount|floatformat:2 }}{% else %}&nbsp;{% endif %}</td>
+                    <td>{% if customer.receipt_amount > 0 %}{{ customer.receipt_amount|floatformat:2 }}{% else %}&nbsp;{% endif %}</td>
+                    <td>{% if customer.incr_balance > 0 %}{{ customer.incr_balance|floatformat:2 }}{% else %}&nbsp;{% endif %}</td>
+                    <td>{% if customer.decr_balance > 0 %}{{ customer.decr_balance|floatformat:2 }}{% else %}&nbsp;{% endif %}</td>
+                    <td>{% if customer.balance > 0 %}{{ customer.balance|floatformat:2 }}{% else %}&nbsp;{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+
+
+
+
+</html>

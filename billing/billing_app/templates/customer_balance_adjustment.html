@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing Software</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f9;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top:10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    .container {
+        display: flex;
+        flex-grow: 1;
+        justify-content: space-between;
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .form-container {
+        flex: 3;
+        background-color: #fff;
+        padding: 20px;
+        border: 1px solid #d1d1d1;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        color: #333;
+        margin-right: 80px;
+        box-sizing: border-box;
+    }
+
+    .right-container {
+        flex: 6;
+        background-color: #fff;
+        padding: 20px;
+        border: 1px solid #d1d1d1;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        color: #333;
+        box-sizing: border-box;
+    }
+
+    h2 {
+        text-align: left;
+        color: #004080;
+        border-bottom: 2px solid #004080;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #004080;
+        border-radius: 2px;
+        background-color: #f9f9f9;
+        color: #333;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #0073e6;
+        outline: none;
+        background-color: #fff;
+    }
+
+    .btn-group input[type="submit"] {
+        padding: 10px 20px;
+        background-color: #004080;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        border-radius: 2px;
+    }
+
+    .btn-group input[type="submit"]:hover {
+        background-color: #0059b3;
+    }
+
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+    }
+
+    .checkbox-group label {
+        margin-left: 10px;
+    }
+
+    .search-bar {
+        padding: 8px;
+        border: 1px solid #004080;
+        border-radius: 2px;
+        width: 200px;
+    }
+
+    .search-btn {
+        padding: 8px 16px;
+        background-color: #004080;
+        border: none;
+        color: white;
+        cursor: pointer;
+        margin-left: 5px;
+        border-radius: 2px;
+    }
+
+    .search-btn:hover {
+        background-color: #0059b3;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    table, th, td {
+        border: 1px solid #ddd;
+    }
+
+    th, td {
+        padding: 8px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+
+
+</style>
+
+
+    {% include 'ui/screen.html' %}
+</head>
+<!--    @media (min-width: 992px) {-->
+<!--    .container, .container-lg, .container-md, .container-sm {-->
+<!--        max-width: 1400px;-->
+<!--    }-->
+<!--}-->
+
+<body>
+{% include 'nav.html' %}
+
+<div class="container">
+    <!-- Left side: Form container -->
+    <div class="form-container">
+        <div class="header">Customer Balance Adjustment</div>
+        <form action="#" method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="contact">Select Contact</label>
+                <select id="contact" name="contact" class="searchable-dropdown">
+                    <option value="">Select</option>
+                    {% for contact in contacts %}
+                        <option value="{{ contact.id }}">{{ contact.person }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="adjustmenttype">Adjustment Type:</label>
+                <select id="adjustmenttype" name="adjustmenttype">
+                    <option value="">Select</option>
+                    <option value="increase">Increase</option>
+                    <option value="decrease">Decrease</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="adjustment_date">Adjustment Date:</label>
+                <input type="date" id="adjustment_date" name="adjustment_date">
+            </div>
+
+            <div class="form-group">
+                <label for="amt">Amount:</label>
+                <input type="text" id="amt" name="amt">
+            </div>
+
+            <div class="form-group">
+                <label for="invoice_number">Select Invoice</label>
+                <select id="invoice_number" name="invoice_number" class="searchable-dropdown">
+                    <option value="">Select</option>
+                    {% for invoice in invoices %}
+                        <option value="{{ invoice.invoice_number }}">
+                            {{ invoice.invoice_number }} - {{ invoice.contact_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="note">Note :</label>
+                <input type="text" id="note" name="note">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="status" name="status" value="Active" checked>
+                <label for="status">Is Active</label>
+            </div>
+
+            <div class="btn-group">
+                <input type="submit" value="Save">
+            </div>
+        </form>
+    </div>
+
+    <!-- Right side: Display data -->
+    <div class="right-container">
+        <div class="header">List Balance Adjustments</div>
+        <div class="d-flex justify-content-between align-items-center"></div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Contact</th>
+                    <th>A.Type</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Inv#</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for adjustment in adjustments %}
+                    <tr>
+                        <td>{{ adjustment.id }}</td>
+                        <td>{{ adjustment.contact_name }}</td>
+                        <td>{{ adjustment.adjustment_type }}</td>
+                        <td>{{ adjustment.adjustment_date|date:"Y-m-d" }}</td>  <!-- Date formatted here -->
+                        <td>{{ adjustment.amount }}</td>
+                        <td>{{ adjustment.invoice_number }}</td>
+                        <td>{{ adjustment.status }}</td>
+                        <td>
+                            <a href="#" onclick="openEditBalanceModal(
+                                {{ adjustment.id }},
+                                '{{ adjustment.contact_name }}',
+                                '{{ adjustment.adjustment_type }}',
+                                '{{ adjustment.adjustment_date }}',
+                                '{{ adjustment.amount }}',
+                                '{{ adjustment.invoice_number }}',
+                                '{{ adjustment.note }}',
+                                '{{ adjustment.status }}'
+                            )"><strong>Edit</strong></a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No balance adjustments found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Edit Modal for Balance Adjustment -->
+<div class="modal fade" id="editBalanceModal" tabindex="-1" role="dialog" aria-labelledby="editBalanceModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editBalanceModalLabel">Edit Balance Adjustment</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="editBalanceForm" action="{% url 'update_customer_adjustment'  %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" id="adjustment_id" name="adjustment_id">
+
+            <div class="form-group">
+                <label for="edit_contact">Contact Name:</label>
+                <input type="text" id="edit_contact" class="form-control" name="contact" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_adjustmenttype">Adjustment Type:</label>
+                <select id="edit_adjustmenttype" name="adjustmenttype" class="form-control">
+                    <option value="increase">Increase</option>
+                    <option value="decrease">Decrease</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_adjustment_date">Adjustment Date:</label>
+                <input type="date" id="edit_adjustment_date" name="adjustment_date" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="edit_amt">Amount:</label>
+                <input type="text" id="edit_amt" name="amt" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="edit_invoice_number">Invoice Number:</label>
+                <input type="text" id="edit_invoice_number" name="invoice_number" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="edit_note">Note:</label>
+                <input type="text" id="edit_note" name="note" class="form-control">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="edit_status" name="status" value="Active">
+                <label for="edit_status">Is Active</label>
+            </div>
+
+            <div class="btn-group">
+                <input type="submit" value="Save Changes" class="btn btn-primary">
+            </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openEditBalanceModal(id, contact_name, adjustment_type, adjustment_date, amount, invoice_number, note, status) {
+        $('#adjustment_id').val(id);
+        $('#edit_contact').val(contact_name);
+        $('#edit_adjustmenttype').val(adjustment_type);
+
+        $('#edit_amt').val(amount);
+        $('#edit_invoice_number').val(invoice_number);
+        $('#edit_note').val(note);
+
+    // Convert date to local timezone to prevent offset issue
+    if (adjustment_date) {
+        let localDate = new Date(adjustment_date);
+        localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset()); // Adjust for timezone
+        const formattedDate = localDate.toISOString().split('T')[0];
+        $('#edit_adjustment_date').val(formattedDate);
+    }
+
+        $('#edit_status').prop('checked', status === 'active');
+        $('#editBalanceModal').modal('show');
+    }
+</script>
+
+</body>
+
+
+
+<!--Date-->
+  <script>
+    // Get the current date
+    const today = new Date();
+    const formattedDate = today.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+    // Set the default value for the adjustment_date input
+    document.getElementById('adjustment_date').value = formattedDate;
+</script>
+<script>
+    $(document).ready(function() {
+        $('.searchable-dropdown').select2({
+            placeholder: "Search...",
+            allowClear: true,
+            width: '100%', // Ensures it takes full width
+            minimumInputLength: 1 // Starts searching after 1 character
+        });
+    });
+</script>
+
+</html>

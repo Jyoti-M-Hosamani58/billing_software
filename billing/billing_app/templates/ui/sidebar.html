@@ -1,0 +1,108 @@
+<nav aria-label="Main menu">
+    <button type="button" class="dismiss" aria-label="Close menu">×</button>
+    <a class="brand" href="{% if admin %}{% url 'admin_dashboard' %}{% else %}{% url 'index' %}{% endif %}">{% include 'ui/mark.html' %}Billing Software</a>
+    <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" placeholder="Find a page" aria-label="Find a page">
+    </label>
+    <a class="dashboard-link" href="{% if admin %}{% url 'admin_dashboard' %}{% else %}{% url 'index' %}{% endif %}">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard
+    </a>
+
+    <section id="pages">
+        {% if admin %}
+            <details>
+                <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h6m4 0h6M4 18h10m4 0h2M4 12h2m4 0h10M10 4h4v4h-4zM6 10h4v4H6zM14 16h4v4h-4z"/></svg>Settings</summary>
+                <a href="{% url 'companymaster' %}">Company Master</a>
+            </details>
+        {% endif %}
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Masters</summary>
+            <a href="{% url 'state' %}">State</a>
+            <a href="{% url 'contact' %}">Contact</a>
+            <a href="{% url 'uom' %}">UOM</a>
+            <a href="{% url 'item' %}">Item</a>
+            <a href="{% url 'bank' %}">Bank</a>
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18l7-7 4 4 7-9M14 6h7v7"/></svg>Sales</summary>
+            <a href="{% url 'generate_sales_invoice' %}">Generate Sales Invoice</a>
+            <a href="{% url 'list_sales_invoice' %}">List Sales Invoice</a>
+            <a href="{% url 'add_receipt' %}">Add Receipt</a>
+            <a href="{% url 'list_receipt' %}">List Receipt</a>
+            <a href="{% url 'add_sales_po' %}">Add P.O. [To Us]</a>
+            <a href="{% url 'sales_list_po' %}">List P.O. [To Us]</a>
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h3l3 12h11l3-9H6M10 20h.2M18 20h.2"/></svg>Purchases</summary>
+            <a href="{% url 'add_purchase_invoice' %}">Add Purchase Invoice</a>
+            <a href="{% url 'list_purchase_invoice' %}">List Purchase Invoice</a>
+            <a href="{% url 'add_payment' %}">Add Payment</a>
+            <a href="{% url 'list_payment' %}">List Payment</a>
+            <a href="{% url 'purchase_add_po' %}">Add P.O.</a>
+            <a href="{% url 'purchase_list_po' %}">List P.O.</a>
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 7h6M9 10h6M9 7h2a3 3 0 0 1 0 6H9l5 4"/></svg>Expenses</summary>
+            <a href="{% url 'expense' %}">Expense Master</a>
+            <a href="{% url 'expense_add' %}">Add Expense</a>
+            <a href="{% url 'expense_list' %}">Expense List</a>
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 12h6m-6 4h4"/></svg>Sales quotations</summary>
+            <a href="{% url 'add_sales_quotation' %}">Add Sales Quotation</a>
+            <a href="{% url 'list_sales_quotation' %}">List Sales Quotation</a>
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17V5h12v12H8m-6 0h2m10-9h5l3 5v4h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Delivery challans</summary>
+            <a href="{% url 'add_incoming_DC' %}">Add Incoming DC</a>
+            <a href="{% url 'list_incoming_DC' %}">List Incoming DC</a>
+            <a href="{% url 'add_outgoing_DC' %}">Add Outgoing DC</a>
+            <a href="{% url 'list_outgoing_DC' %}">List Outgoing DC</a>
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>Adjustments</summary>
+            <a href="{% url 'stock_adjustment' %}">Stock Adjustments</a>
+            <a href="{% url 'customer_balance_adjustment' %}">Customer balance adjustments</a>
+            <a href="{% url 'vendor_balance_adjustment' %}">Vendor balance adjustments</a>
+            {% if admin %}
+                <a href="{% url 'bank_transfer_add' %}">Bank Transfer Add</a>
+            {% endif %}
+        </details>
+
+        <details>
+            <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Reports</summary>
+            {% if admin %}
+                <a href="{% url 'gstr1' %}">GSTR-1</a>
+                <a href="{% url 'gstr2' %}">GSTR-2</a>
+            {% endif %}
+            <a href="{% url 'customer_balance' %}">Customer Balance</a>
+            <a href="{% url 'customer_ledger' %}">Customer Ledger</a>
+            <a href="{% url 'vendor_balance' %}">Vendor Balance</a>
+            <a href="{% url 'vendor_ledger' %}">Vendor Ledger</a>
+            <a href="{% url 'stock_balance' %}">Stock Balance</a>
+            <a href="{% url 'stock_ledger' %}">Stock Ledger</a>
+            {% if admin %}
+                <a href="{% url 'bank_balance' %}">Bank Balance</a>
+                <a href="{% url 'bank_ledger' %}">Bank Ledger</a>
+            {% endif %}
+        </details>
+
+        <a href="{% url 'sale_invoice' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 5h5"/></svg>Sale invoice</a>
+        <p hidden role="status">No matching pages</p>
+    </section>
+
+    {% if not admin %}
+        <footer>
+            <a href="{% url 'reset' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset credentials</a>
+            <a href="{% url 'userlogin' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5"/></svg>Log out</a>
+        </footer>
+    {% endif %}
+</nav>

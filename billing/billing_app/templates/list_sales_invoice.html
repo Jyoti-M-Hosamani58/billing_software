@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+th {
+    background-color: #d6e4f0;
+    font-weight: 700 !important;
+    font-size: 15px;
+}
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+
+        .highlight {
+            background-color: #e6f7ff;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+        <form method="get" action="">
+            <div class="header">List Sales Invoice</div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="invoice_number">Invoice #</label>
+                    <input type="text" id="invoice_number" name="invoice_number" placeholder="Enter Invoice">
+                </div>
+                <div class="filter-group">
+                    <label for="contact">Contact</label>
+<select id="contact" name="contact">
+    <option value="">Select</option>
+    {% for person in contacts %}
+        <option value="{{ person }}" {% if person == request.GET.contact %}selected{% endif %}>
+            {{ person }}
+        </option>
+    {% endfor %}
+</select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="from">FROM</label>
+<input
+    type="date"
+    id="from"
+    name="from"
+    value="{{ request.GET.from|default:today }}"
+>
+                </div>
+                <div class="filter-group">
+                    <label for="to">TO</label>
+<input
+    type="date"
+    id="to"
+    name="to"
+    value="{{ request.GET.to|default:today }}"
+>
+                </div>
+                <div class="filter-group">
+                    <label for="sales_po">Sales P.O.</label>
+                    <select id="sales_po" name="sales_po">
+                        <option value="">Select P.O.</option>
+                        {% for item in sales_po_contacts %}
+                            <option value="{{ item.po_number }}" {% if item.po_number == request.GET.sales_po %}selected{% endif %}>
+                                {{ item.po_number|default:"" }} - {{ item.contact_name|default:" " }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="indc_number">Incoming D.C</label>
+                    <select id="indc_number" name="indc_number">
+                        <option value="">Select D.C.</option>
+                        {% for item in indc_numbers %}
+                            <option value="{{ item.indc_number }}" {% if item.indc_number == request.GET.indc_number %}selected{% endif %}>
+                                {{ item.indc_number|default:"" }} - {{ item.contact_name|default:"" }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="all">ALL</option>
+                        <option value="active">ACTIVE</option>
+                        <option value="cancelled">CANCELLED</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button type="submit">Search</button>
+                    <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+                    <button id="export-btn" type="button">Export</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>I.DATE</th>
+                            <th>Invoice #</th>
+                            <th>Sales P.O</th>
+                            <th>Incoming D.C</th>
+                            <th>Contact</th>
+                            <th>GST Number</th>
+                            <th>Place of Supply</th>
+                            <th>S.Total</th>
+<!--                            <th>CGST</th>-->
+<!--                            <th>SGST</th>-->
+                            <th>Total GST</th>
+<!--                            <th>R.off</th>-->
+                            <th>Grand Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for invoice in sales_invoices %}
+                            <tr>
+                                <td>{{ invoice.bill_date |date:"d-m-Y" }}</td>
+                                <td>{{ invoice.invoice_number }}</td>
+                                <td>{{ invoice.po_number_display }}</td>
+                                 <td>{{ invoice.indc_number }}</td>
+                                <td>{{ invoice.companyname }}</td>
+                                <td>{{ invoice.gst_number }}</td>
+                                <td>{{ invoice.statename }}</td>
+                                <td>{{ invoice.sub_total |floatformat:2  }}</td>
+<!--                                <td>{{ invoice.total_sgst_amount }}</td>-->
+<!--                                <td>{{ invoice.total_cgst_amount }}</td>-->
+                                <td>{{ invoice.total_gst |floatformat:2  }}</td>
+<!--                                <td>{{ invoice.round_off_amount }}</td>-->
+                                <td>{{ invoice.bill_total }}</td>
+                                <td>{{ invoice.is_active }}</td>
+                                <td class="action-links">
+                                    {% if invoice.invoice_number %}
+                                        <a href="{% url 'edit_sales_invoice' invoice.invoice_number %}">Edit</a> |
+                                        <a href="{% url 'balajiprint' invoice.invoice_number %}">Print</a> |
+                                       <a href="#" class="view-link" data-invoice="{{ invoice.invoice_number }}">View</a>
+
+                                    {% else %}
+                                        <span>No Invoice Number</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="15" class="text-center">No invoices available</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                   <tfoot>
+<tr style="font-weight:700;background:#e6f7ff;font-size:15px;">
+    <td colspan="7" style="text-align:right;">
+        <strong>TOTAL :</strong>
+    </td>
+
+    <td>
+        <strong>{{ overall_totals.total_sub_total|floatformat:2 }}</strong>
+    </td>
+
+    <td>
+        <strong>{{ overall_totals.total_gst|floatformat:2 }}</strong>
+    </td>
+
+    <td>
+        <strong>{{ overall_totals.total_bill|floatformat:2 }}</strong>
+    </td>
+
+    <td colspan="2"></td>
+</tr>
+</tfoot>
+                </table>
+            </div>
+        </form>
+
+<!-- Modal for Viewing Invoice Items -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewModalLabel">Invoice Items</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>GST %</th> <!-- New GST % Column -->
+                            <th>SGST Amount</th>
+                            <th>CGST Amount</th>
+                            <th>IGST / Total GST Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="items-list">
+                        <!-- Items will be populated here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery and Bootstrap Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+
+
+<!-- View, Delete, and Refresh Invoice Items JavaScript -->
+<script>
+$(document).on('click', '.view-link', function(e) {
+    e.preventDefault();
+    const invoiceNumber = $(this).data('invoice');
+
+    $.ajax({
+        url: `/get_invoice_items/${invoiceNumber}/`,
+        method: 'GET',
+        success: function(response) {
+            const items = response.items;
+            let modalContent = '';
+
+            if (items.length === 0) {
+                modalContent = '<tr><td colspan="7" class="text-center">No items available.</td></tr>';
+            } else {
+                items.forEach(item => {
+                    modalContent += `<tr id="item-${item.id}">
+                                        <td>${invoiceNumber}</td>
+                                        <td>${item.itemname}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>${item.gst}%</td>
+                                        <td>${item.sgst_amount.toFixed(2)}</td>
+                                        <td>${item.cgst_amount.toFixed(2)}</td>
+                                        <td>${item.igst_amount.toFixed(2)}</td>
+                                     </tr>`;
+                });
+            }
+
+            $('#items-list').html(modalContent);
+            $('#viewModal').modal('show');
+        },
+        error: function() {
+            alert('Failed to load items.');
+        }
+    });
+});
+
+
+function refreshInvoiceList(invoiceNumber) {
+    $.ajax({
+        url: `/get_invoice_items/${invoiceNumber}/`,
+        method: 'GET',
+        success: function(response) {
+            const items = response.items;
+            let modalContent = '';
+
+            if (items.length === 0) {
+                $('#items-list').html('<tr><td colspan="4" class="text-center">No items available.</td></tr>');
+            } else {
+                items.forEach(item => {
+                    modalContent += `<tr id="item-${item.id}">
+                                        <td>${invoiceNumber}</td>
+                                        <td>${item.itemname}</td>
+                                        <td>${item.qty || item.quantity}</td>
+                                        <td>${item.gst}%</td> <!-- Display GST % -->
+                                    </tr>`;
+                });
+                $('#items-list').html(modalContent);
+            }
+
+            updateMainInvoiceList();
+        },
+        error: function() {
+            alert('Failed to refresh items.');
+        }
+    });
+}
+
+function updateMainInvoiceList() {
+    $.ajax({
+        url: '/list_sales_invoice/',
+        method: 'GET',
+        success: function() {
+            location.reload();
+        },
+        error: function() {
+            console.log('Failed to update the main invoice list.');
+        }
+    });
+}
+</script>
+
+
+
+
+
+<script>
+function exportToExcel() {
+
+    const exportTable = document.createElement("table");
+
+    exportTable.innerHTML = `
+        <thead>
+            <tr>
+                <th>I.DATE</th>
+                <th>Invoice #</th>
+                <th>Sales P.O</th>
+                <th>Incoming D.C</th>
+                <th>Contact</th>
+                <th>GST Number</th>
+                <th>Place of Supply</th>
+                <th>HSN Code</th>
+                <th>S.Total</th>
+                <th>CGST</th>
+                <th>SGST</th>
+                <th>Total GST</th>
+                <th>Grand Total</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+    `;
+
+    const tbody = exportTable.querySelector("tbody");
+
+    let subtotal = 0;
+    let totalCGST = 0;
+    let totalSGST = 0;
+    let totalGST = 0;
+    let grandTotal = 0;
+
+    document.querySelectorAll(".table-container table tbody tr").forEach(row => {
+
+        const cells = row.querySelectorAll("td");
+
+        if (cells.length < 10) return;
+
+        // Invoice Number
+        const invoiceNo = cells[1].innerText.trim();
+
+        // Get HSN Code from Django data
+        let hsnCode = "";
+
+        {% for invoice in sales_invoices %}
+        if (invoiceNo === "{{ invoice.invoice_number }}") {
+            hsnCode = "{{ invoice.hsn_code|default:'' }}";
+        }
+        {% endfor %}
+
+        const subTotalValue = parseFloat(cells[7].innerText) || 0;
+        const gstValue = parseFloat(cells[8].innerText) || 0;
+        const grandTotalValue = parseFloat(cells[9].innerText) || 0;
+
+        const cgst = gstValue / 2;
+        const sgst = gstValue / 2;
+
+        subtotal += subTotalValue;
+        totalCGST += cgst;
+        totalSGST += sgst;
+        totalGST += gstValue;
+        grandTotal += grandTotalValue;
+
+        const newRow = `
+            <tr>
+                <td>${cells[0].innerText}</td>
+                <td>${cells[1].innerText}</td>
+                <td>${cells[2].innerText}</td>
+                <td>${cells[3].innerText}</td>
+                <td>${cells[4].innerText}</td>
+                <td>${cells[5].innerText}</td>
+                <td>${cells[6].innerText}</td>
+                <td>${hsnCode}</td>
+                <td>${subTotalValue.toFixed(2)}</td>
+                <td>${cgst.toFixed(2)}</td>
+                <td>${sgst.toFixed(2)}</td>
+                <td>${gstValue.toFixed(2)}</td>
+                <td>${grandTotalValue.toFixed(2)}</td>
+            </tr>
+        `;
+
+        tbody.innerHTML += newRow;
+    });
+
+    exportTable.querySelector("tfoot").innerHTML = `
+        <tr style="font-weight:bold;">
+            <td colspan="8" style="text-align:right;">TOTAL :</td>
+            <td>${subtotal.toFixed(2)}</td>
+            <td>${totalCGST.toFixed(2)}</td>
+            <td>${totalSGST.toFixed(2)}</td>
+            <td>${totalGST.toFixed(2)}</td>
+            <td>${grandTotal.toFixed(2)}</td>
+        </tr>
+    `;
+
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.table_to_sheet(exportTable);
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Sales Invoices");
+
+    XLSX.writeFile(workbook, "sales_invoices.xlsx");
+}
+// ===== EXPORT BUTTON =====
+document.querySelector("#export-btn").addEventListener("click", function (e) {
+    e.preventDefault();
+    exportToExcel();
+});
+</script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+
+
+</html>

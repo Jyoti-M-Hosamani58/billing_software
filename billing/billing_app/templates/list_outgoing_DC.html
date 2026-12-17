@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+    <body>
+        {% include 'nav.html' %}
+        <form method="get" action="">
+            <div class="header">List Outgoing DC</div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="outdc_number">DC #</label>
+                    <input type="text" id="outdc_number" name="outdc_number" placeholder="Enter DC">
+                </div>
+                <div class="filter-group">
+                    <label for="contact">Contact</label>
+                    <select id="contact" name="contact">
+                        <option value="">Select Contact</option>
+                        {% for contact in contacts %}
+                            <option value="{{ contact }}">{{ contact }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="from">FROM</label>
+                  <input
+    type="date"
+    id="from"
+    name="from"
+    value="{{ request.GET.from|default:today }}"
+>
+                </div>
+                <div class="filter-group">
+                    <label for="to">TO</label>
+                   <input
+    type="date"
+    id="to"
+    name="to"
+    value="{{ request.GET.to|default:today }}"
+>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="all">ALL</option>
+                        <option value="active">ACTIVE</option>
+                        <option value="cancelled">CANCELLED</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit">Search</button>
+                    <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2">SL No.</th>
+                        <th rowspan="2">DC Date</th>
+                        <th rowspan="2">DC #</th>
+                        <th rowspan="2">Item</th>
+                        <th rowspan="2">Qty</th>
+                        <th rowspan="2">Contact Name</th>
+                        <th rowspan="2">Invoice Number</th>
+                        <th rowspan="2">Status</th>
+                        <th rowspan="2">Actions</th>
+                    </tr>
+                </thead>
+               <tbody>
+    {% for outdc_number, items in grouped_outgoing_dcs %}
+        <tr>
+                    <td rowspan="{{ items|length }}">{{ forloop.counter }}</td>
+
+            <td rowspan="{{ items|length }}">{{ items.0.outdc_date }}</td>
+            <td rowspan="{{ items|length }}">{{ outdc_number }}</td>
+            <td>{{ items.0.itemname }}</td>
+            <td>{{ items.0.qty }}</td>
+            <td rowspan="{{ items|length }}">{{ items.0.contact_companyname  }}</td>
+            <td rowspan="{{ items|length }}">{{ items.0.invoice_number }}</td>
+            <td rowspan="{{ items|length }}">
+                {% if items.0.status == 'Active' %}
+                    Active
+                {% else %}
+                    Cancelled
+                {% endif %}
+            </td>
+            <td class="action-links" rowspan="{{ items|length }}">
+                <a href="{% url 'edit_outgoing_dc' outdc_number=outdc_number %}">Edit</a> |
+                <a href="{% url 'outgoing_dc_print' outdc_number=outdc_number %}">Print</a>
+
+                <!-- Only show 'Make Bill' if invoice_number is None or 'N/A' -->
+                {% if not items.0.invoice_number or items.0.invoice_number == 'N/A' %}
+                    | <a href="{% url 'make_bill' outdc_number=outdc_number %}">Make Bill</a>
+                {% endif %}
+            </td>
+        </tr>
+
+        {% for item in items|slice:"1:" %}
+            <tr>
+                <td>{{ item.itemname }}</td>
+                <td>{{ item.qty }}</td>
+            </tr>
+        {% endfor %}
+    {% empty %}
+        <tr>
+            <td colspan="8" class="text-center">No DCs available</td>
+        </tr>
+    {% endfor %}
+</tbody>
+
+            </table>
+        </div>
+    </body>
+
+
+
+</html>

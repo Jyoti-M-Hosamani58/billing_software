@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Billing Software</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+
+        .container {
+            width: 95%;
+            margin: 20px auto;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #3b5998;
+            color: #fff;
+            padding: 10px 15px;
+            margin-top:10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ccc;
+            background-color: #e6e6e6;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .filters label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .filters .button-group {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #45a049;
+        }
+
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #d6e4f0;
+            font-weight: bold;
+        }
+
+        .action-links a {
+            color: #3b5998;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+
+        .highlight {
+            background-color: #e6f7ff;
+        }
+    </style>
+    {% include 'ui/screen.html' %}
+</head>
+<body>
+    {% include 'nav.html' %}
+    <div class="header">Sales Quotation List</div>
+
+    <form method="get" action="{% url 'list_sales_quotation' %}">
+        <div class="filters">
+<!--            <div class="filter-group">-->
+<!--                <label for="id">ID</label>-->
+<!--                <input type="text" id="id" name="id" value="{{ invoice.id }}" placeholder="Enter ID">-->
+<!--            </div>-->
+            <div class="filter-group">
+                <label for="q_number">Quotation #</label>
+                <input type="text" id="q_number" name="q_number" value="{{ q_number }}" placeholder="Enter Invoice">
+            </div>
+            <div class="filter-group">
+                <label for="contact">Company Nmae</label>
+                <select id="contact" name="contact">
+    <option value="">Select</option>
+    {% for contact in contacts %}
+        <option value="{{ contact }}" {% if contact == contact_name %}selected{% endif %}>
+            {{ contact }}
+        </option>
+    {% endfor %}
+</select>
+            </div>
+            <div class="filter-group">
+                <label for="from">FROM</label>
+               <input
+    type="date"
+    id="from"
+    name="from"
+    value="{{ from_date }}"
+>
+            </div>
+            <div class="filter-group">
+                <label for="to">TO</label>
+               <input
+    type="date"
+    id="to"
+    name="to"
+    value="{{ to_date }}"
+>
+            </div>
+
+            <div class="filter-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="all" {% if status == 'all' %}selected{% endif %}>ALL</option>
+                    <option value="active" {% if status == 'active' %}selected{% endif %}>ACTIVE</option>
+                    <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>CANCELLED</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button type="submit">Search</button>
+                  <button class="search-button" type="button" onclick="window.location.href='{{ request.path }}'">Reset</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Q.DATE</th>
+<!--                    <th>ID</th>-->
+                    <th>Quotation #</th>
+                    <th>Company Name</th>
+                    <th>Product Names</th> <!-- New column for displaying product names -->
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+           <tbody>
+    {% for quotation in sales_quotations %}
+    <tr>
+        <td>{{ quotation.q_date |date:"Y-m-d"  }}</td>
+        <td>{{ quotation.q_number }}</td>
+        <td>{{ quotation.companyname  }}</td>
+        <td>{{ quotation.product_names }}</td> <!-- Display aggregated product names -->
+        <td>{{ quotation.total_amt }}</td>
+        <td>
+            {% if quotation.is_active %}
+                Active
+            {% else %}
+                Cancelled
+            {% endif %}
+        </td>
+<td class="action-links">
+    {% if quotation.q_number %}
+        <a href="{% url 'edit_sales_quotation' q_number=quotation.q_number %}">Edit</a> |
+        <a href="{% url 'print_sales_quotation' q_number=quotation.q_number %}">Print</a>
+<!--        <a href="{% url 'print_sales_quotation' q_number=quotation.q_number %}">Bill</a>-->
+    {% else %}
+        No Actions Available
+    {% endif %}
+</td>
+
+    {% empty %}
+    <tr>
+        <td colspan="7">No quotations found.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+<tfoot>
+    <tr>
+        <td colspan="4" style="text-align: right; font-weight: bold;">Grand Total:</td>
+        <td style="font-weight: bold;">{{ grand_total }}</td>
+        <td colspan="2"></td>
+    </tr>
+</tfoot>
+
+
+
+        </table>
+    </div>
+</body>
+</html>

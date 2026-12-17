@@ -1,0 +1,133 @@
+<style>
+@media screen {
+html body.billing-layout{--rail:256px;margin-left:var(--rail)!important;width:auto;min-width:0}
+html body.billing-layout.rail-closed{margin-left:0!important}
+#menu,#menu *,#billing-bar,#billing-bar *{box-sizing:border-box}
+#menu{position:fixed;inset:0 auto 0 0;width:var(--rail);overflow:auto;background:#102b3d;color:#d6e4ed;z-index:950;scrollbar-width:thin;scrollbar-color:#3a5668 transparent;font:15px/1.45 "Segoe UI",system-ui,sans-serif;text-align:left}
+#menu [hidden],#shade[hidden],.rail-closed #menu,#menu .dismiss{display:none!important}
+#menu a{color:inherit;text-decoration:none}
+#menu summary{cursor:pointer}
+#menu :is(a,summary,button):focus-visible,#toggle:focus-visible{outline:3px solid #16b99c;outline-offset:2px}
+#menu svg[width]{flex:none}
+#menu .search input{margin:0;padding:0;box-shadow:none;height:auto;color:white!important;max-width:none}
+#menu .search{margin-left:0;text-align:left;width:auto;cursor:text}
+#menu nav{padding:18px 14px;display:flex;flex-direction:column;min-height:100%;gap:4px}
+#menu nav a,#menu summary,#menu .search{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:9px;font-weight:500;font-size:14px}
+#menu nav a:hover,#menu summary:hover,#menu details[open] summary{background:#203f52;color:white}
+#menu nav .brand{font-size:18px;font-weight:700;color:white;letter-spacing:-.55px;padding:7px 9px;margin-bottom:13px}
+#menu svg:not([width]){width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#menu .search{border:1px solid #38566a;background:#173649;margin:0 0 16px;color:#a8c0cf}
+#menu .search input{min-width:0;width:100%;background:none;color:white;font:inherit;border:0;padding:0;outline:none}
+#menu .search:focus-within{border-color:#6fe5cd}
+#menu .search input::placeholder{color:#b1c8d5}
+#menu .current,#menu .current:hover{background:#72e4c9;color:#102f40;font-weight:700}
+#menu summary{list-style:none;margin-block:3px}
+#menu summary::-webkit-details-marker{display:none}
+#menu summary:after{content:"";width:6px;height:6px;border:solid #91b4c8;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-left:auto}
+#menu details[open] summary:after{transform:rotate(225deg)}
+#menu details a{margin-left:22px;border-left:1px solid #426175;border-radius:0 6px 6px 0;font-size:13px;font-weight:400;padding:8px 6px 8px 22px}
+#menu details a:hover{border-color:#6fe5cd;color:#82ffe4}
+#menu footer{margin-top:auto;border-top:1px solid #345062;padding-top:10px}
+#menu #pages{padding-bottom:20px}
+#menu #pages p{padding:0 12px;color:#b5cddd}
+#menu details a.current,#menu nav a.current{background:#72e4c9;color:#102f40;font-weight:700}
+#menu footer{position:static;background:transparent;width:auto}
+#billing-bar{display:flex;align-items:center;flex:none;gap:12px;padding:10px 18px;min-height:56px;background:white;color:#142f42;border-bottom:1px solid #dce6eb;font:600 16px/1.4 "Segoe UI",system-ui,sans-serif;position:sticky;left:0;max-width:100%}
+#billing-bar .role{margin-left:auto;font-size:13px;font-weight:600;color:#126358;background:#def6ef;padding:6px 14px;border-radius:50px}
+#billing-bar #toggle,#menu .dismiss{display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:#e8f3f4;color:#164456;border:0;border-radius:8px;width:36px;height:36px;margin:0;padding:0;box-shadow:none}
+#toggle svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#billing-bar #toggle:hover{background:#c6efe6}
+body.billing-layout.bs-auth{display:flex;flex-direction:column;justify-content:flex-start;padding:0}
+.bs-auth #billing-bar{width:100%}
+.bs-auth .bs-panel{width:min(940px,94%);margin:30px auto}
+@media(max-width:1000px){
+ html body.billing-layout{margin-left:0!important}
+ #menu{display:none;width:min(300px,96vw);z-index:1030}
+ body.billing-layout #menu.show{display:block}
+ #menu .dismiss{display:flex!important;position:absolute;right:8px;top:24px;width:30px;height:30px;font-size:22px;background:#25465b;color:white}
+ #menu .brand{font-size:16px;gap:8px}
+ #shade{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:#071d2e88;z-index:1029}
+ body.billing-layout.rail-open{overflow:hidden}
+ #billing-bar{padding:9px 12px;font-size:15px}
+}
+}
+@media print{
+ #menu,#billing-bar,#shade{display:none!important}
+ body.billing-layout{margin-left:0!important}
+}
+</style>
+<aside id="menu">{% include 'ui/sidebar.html' %}</aside>
+<button type="button" id="shade" hidden aria-label="Close navigation" tabindex="-1"></button>
+<div id="billing-bar">
+<button type="button" id="toggle" aria-controls="menu" aria-expanded="true" aria-label="Toggle sidebar" title="Toggle sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<span id="billing-title">{% if dashboard %}Dashboard{% else %}Billing Software{% endif %}</span>
+{% if dashboard %}<span class="role">{% if admin %}Administrator{% else %}User{% endif %}</span>{% endif %}
+</div>
+<script>
+(() => {
+ const menu = document.querySelector('#menu'), toggle = document.querySelector('#toggle');
+ const shade = document.querySelector('#shade'), mobile = matchMedia('(max-width: 1000px)');
+ const search = menu.querySelector('input'), pages = menu.querySelector('#pages');
+ const groups = [...pages.querySelectorAll('details')];
+ const body=document.body, close=menu.querySelector('.dismiss');
+ body.classList.add('billing-layout');
+ let compact=false;
+ try {compact=localStorage.getItem('billing.sidebar.collapsed')==='yes';} catch {}
+ const path=location.pathname.replace(/\/$/,'');
+ const active=[...menu.querySelectorAll('a:not(.brand)')].find(a=>a.pathname.replace(/\/$/,'')===path);
+ if(active){
+   active.classList.add('current');
+   active.setAttribute('aria-current','page');
+   const section=active.closest('details');
+   if(section) section.open=true;
+   document.getElementById('billing-title').textContent=active.textContent.trim();
+ }
+ function layout(open=false){
+   const overlay=mobile.matches && open;
+   body.classList.toggle('rail-closed',!mobile.matches && compact);
+   body.classList.toggle('rail-open',overlay);
+   menu.classList.toggle('show',overlay);
+   shade.hidden=!overlay;
+   toggle.setAttribute('aria-expanded',String(mobile.matches?overlay:!compact));
+   if(overlay) search.focus();
+ }
+ layout();
+ if(active && !mobile.matches && !compact && active.getBoundingClientRect().bottom>innerHeight)
+   menu.scrollTop=active.offsetTop-innerHeight/2;
+ mobile.addEventListener('change',()=>layout());
+ toggle.addEventListener('click',()=>{
+   if(mobile.matches){layout(true);return;}
+   compact=!compact;
+   try{localStorage.setItem('billing.sidebar.collapsed',compact?'yes':'no');}catch{}
+   layout();
+   window.dispatchEvent(new Event('resize'));
+ });
+ function dismiss(){layout();toggle.focus();}
+ shade.onclick=close.onclick=dismiss;
+ document.addEventListener('keydown',e=>{
+   if(shade.hidden)return;
+   if(e.key==='Escape'){dismiss();return;}
+   if(e.key!=='Tab')return;
+   const visible=[...menu.querySelectorAll('a,summary,button,input')].filter(el=>el.getClientRects().length);
+   const last=visible[visible.length-1];
+   if((e.shiftKey && document.activeElement===close)||(!e.shiftKey && document.activeElement===last)){
+     e.preventDefault();(e.shiftKey?last:close).focus();
+   }
+ });
+ let saved;
+ search.oninput = () => {
+   const q=search.value.trim().toLowerCase();
+   if(q && !saved) saved=groups.map(g=>g.open);
+   pages.querySelectorAll('a').forEach(a=>{
+     const section=a.closest('details')?.querySelector('summary').textContent || '';
+     a.hidden=!(section+' '+a.textContent).toLowerCase().includes(q);
+   });
+   groups.forEach((g,i)=>{
+     g.hidden=!g.querySelector('a:not([hidden])');
+     g.open=q ? !g.hidden : (saved?.[i] || false);
+   });
+   pages.querySelector('p').hidden=!!pages.querySelector('a:not([hidden])');
+   if(!q) saved=null;
+ };
+})();
+</script>
